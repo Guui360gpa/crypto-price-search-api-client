@@ -1,5 +1,7 @@
 package br.com.cryptopricesearch.controller;
 
+import br.com.cryptopricesearch.dto.auth.AuthResponse;
+import br.com.cryptopricesearch.dto.auth.LoginRequest;
 import br.com.cryptopricesearch.dto.auth.RegisterRequest;
 import br.com.cryptopricesearch.service.AuthService;
 import jakarta.validation.Valid;
@@ -24,5 +26,10 @@ public class AuthController {
     public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest request) {
         authService.register(request);
         return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+        return ResponseEntity.ok(authService.login(request));
     }
 }
