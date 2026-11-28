@@ -1,6 +1,7 @@
 package br.com.cryptopricesearch.handler;
 
 import br.com.cryptopricesearch.exception.EmailAlreadyExistsException;
+import br.com.cryptopricesearch.exception.InvalidCredentialsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -20,6 +21,16 @@ public class GlobalExceptionHandler {
                 "Email is already registered"
         );
         problemDetail.setTitle("Registration failed");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ProblemDetail handleInvalidCredentials() {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNAUTHORIZED,
+                "Invalid email or password"
+        );
+        problemDetail.setTitle("Authentication failed");
         return problemDetail;
     }
 
