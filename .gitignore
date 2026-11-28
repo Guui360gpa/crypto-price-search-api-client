@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 
+#docs
+crypto-price-search-codex-context.md
+crypto-price-search-github-workflow-codex.md
+
 HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar
