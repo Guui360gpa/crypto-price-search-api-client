@@ -2,6 +2,8 @@ package br.com.cryptopricesearch.handler;
 
 import br.com.cryptopricesearch.exception.EmailAlreadyExistsException;
 import br.com.cryptopricesearch.exception.InvalidCredentialsException;
+import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
+import br.com.cryptopricesearch.exception.CoinNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -31,6 +33,26 @@ public class GlobalExceptionHandler {
                 "Invalid email or password"
         );
         problemDetail.setTitle("Authentication failed");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(CoinNotFoundException.class)
+    public ProblemDetail handleCoinNotFound() {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND,
+                "Coin or currency was not found"
+        );
+        problemDetail.setTitle("Price unavailable");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(CoinGeckoUnavailableException.class)
+    public ProblemDetail handleCoinGeckoUnavailable() {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "The price service is temporarily unavailable"
+        );
+        problemDetail.setTitle("External service unavailable");
         return problemDetail;
     }
 
