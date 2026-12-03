@@ -1,7 +1,7 @@
 package br.com.cryptopricesearch.service;
 
 import br.com.cryptopricesearch.client.coingecko.CoinGeckoClient;
-import br.com.cryptopricesearch.controller.GetCoinResponse;
+import br.com.cryptopricesearch.dto.crypto.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.GetPriceResponse;
 import br.com.cryptopricesearch.model.Order;
 import org.springframework.data.domain.Pageable;

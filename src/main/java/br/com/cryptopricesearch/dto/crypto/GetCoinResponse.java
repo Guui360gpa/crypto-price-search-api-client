@@ -1,4 +1,4 @@
-package br.com.cryptopricesearch.controller;
+package br.com.cryptopricesearch.dto.crypto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
