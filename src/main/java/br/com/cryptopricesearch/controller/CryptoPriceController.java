@@ -2,6 +2,7 @@ package br.com.cryptopricesearch.controller;
 
 import br.com.cryptopricesearch.dto.PageResponse;
 import br.com.cryptopricesearch.dto.crypto.GetPriceResponse;
+import br.com.cryptopricesearch.model.Order;
 import br.com.cryptopricesearch.service.CryptoPriceService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,7 +30,7 @@ public class CryptoPriceController {
     @GetMapping("/markets")
     public ResponseEntity<PageResponse<GetCoinResponse>> getMarketCoins(
                                                        @RequestParam(defaultValue = "usd") String currency,
-                                                       @RequestParam(defaultValue = "market_cap_desc") String order,
+                                                       @RequestParam(defaultValue = "market_cap_desc") Order order,
                                                        @RequestParam(defaultValue = "10") Integer numberOfResults,
                                                        @RequestParam(defaultValue = "1")Integer page) {
            return ResponseEntity.ok(cryptoPriceService.getMarketCoins(currency,order,numberOfResults,page));

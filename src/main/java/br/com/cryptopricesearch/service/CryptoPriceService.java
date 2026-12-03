@@ -4,6 +4,7 @@ import br.com.cryptopricesearch.client.coingecko.CoinGeckoClient;
 import br.com.cryptopricesearch.controller.GetCoinResponse;
 import br.com.cryptopricesearch.dto.PageResponse;
 import br.com.cryptopricesearch.dto.crypto.GetPriceResponse;
+import br.com.cryptopricesearch.model.Order;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -25,10 +26,9 @@ public class CryptoPriceService {
         return new GetPriceResponse(coinId, normalizedCurrency, price);
     }
 
-    public PageResponse<GetCoinResponse> getMarketCoins(String currency, String order, Integer numberOfResults, Integer page) {
+    public PageResponse<GetCoinResponse> getMarketCoins(String currency, Order order, Integer numberOfResults, Integer page) {
         String normalizedCurrency = currency.toLowerCase(Locale.ROOT);
-        PageResponse<GetCoinResponse> response = coinGeckoClient.getMarketCoins(currency, order, numberOfResults, page);
 
-        return response;
+        return  coinGeckoClient.getMarketCoins(normalizedCurrency, order, numberOfResults, page);
     }
 }
