@@ -1,9 +1,11 @@
 package br.com.cryptopricesearch.controller;
 
-import br.com.cryptopricesearch.dto.PageResponse;
 import br.com.cryptopricesearch.dto.crypto.GetPriceResponse;
 import br.com.cryptopricesearch.model.Order;
 import br.com.cryptopricesearch.service.CryptoPriceService;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,12 +30,11 @@ public class CryptoPriceController {
     }
 
     @GetMapping("/markets")
-    public ResponseEntity<PageResponse<GetCoinResponse>> getMarketCoins(
-                                                       @RequestParam(defaultValue = "usd") String currency,
-                                                       @RequestParam(defaultValue = "market_cap_desc") Order order,
-                                                       @RequestParam(defaultValue = "10") Integer numberOfResults,
-                                                       @RequestParam(defaultValue = "1")Integer page) {
-           return ResponseEntity.ok(cryptoPriceService.getMarketCoins(currency,order,numberOfResults,page));
+    public ResponseEntity<Slice<GetCoinResponse>> getMarketCoins(
+            @RequestParam(defaultValue = "usd") String currency,
+            @RequestParam(defaultValue = "MARKET_CAP_DESC") Order order,
+            @PageableDefault(size = 10) Pageable pageable) {
+           return ResponseEntity.ok(cryptoPriceService.getMarketCoins(currency,order,pageable));
     }
 
 

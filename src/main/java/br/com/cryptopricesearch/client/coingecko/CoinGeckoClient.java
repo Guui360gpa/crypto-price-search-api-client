@@ -1,17 +1,19 @@
 package br.com.cryptopricesearch.client.coingecko;
 
 import br.com.cryptopricesearch.controller.GetCoinResponse;
-import br.com.cryptopricesearch.dto.PageResponse;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
 import br.com.cryptopricesearch.model.Order;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-
 import java.math.BigDecimal;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -55,7 +57,7 @@ public class CoinGeckoClient {
         }
     }
 
-    public PageResponse<GetCoinResponse> getMarketCoins(String currency, Order order, Integer numberOfResults, Integer page) {
+    public Slice<GetCoinResponse> getMarketCoins(String currency, Order order, Pageable pageable) {
 
         ParameterizedTypeReference<List<GetCoinResponse>> responseType =
                 new ParameterizedTypeReference<>() {};
@@ -67,24 +69,21 @@ public class CoinGeckoClient {
                             .path("/coins/markets")
                             .queryParam("vs_currency",normalizedCurrency)
                             .queryParam("order",order.getValue())
-                            .queryParam("per_page",numberOfResults)
-                            .queryParam("page",page)
+                            .queryParam("per_page",pageable.getPageSize() + 1)
+                            .queryParam("page",pageable.getPageNumber() + 1)
                             .build())
                     .retrieve()
                     .body(responseType);
 
-            List<GetCoinResponse> coins = response == null ? List.of() : response;
+            List<GetCoinResponse> coins = response == null ? new ArrayList<>() : new ArrayList<>(response);
 
-            boolean hasNext = coins.size() == numberOfResults;
-            boolean hasPrevious = page > 1;
+            boolean hasNext = coins.size() > pageable.getPageSize();
 
-            return new PageResponse<>(
-                    coins,
-                    page,
-                    numberOfResults,
-                    hasNext,
-                    hasPrevious
-            );
+            if (hasNext) {
+                coins = coins.subList(0, pageable.getPageSize());
+            }
+
+            return new SliceImpl<>(coins, pageable, hasNext);
 
         }catch (RestClientException ex)  {
             throw new CoinGeckoUnavailableException();
