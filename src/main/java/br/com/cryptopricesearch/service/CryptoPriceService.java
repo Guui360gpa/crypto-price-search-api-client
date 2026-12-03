@@ -3,7 +3,6 @@ package br.com.cryptopricesearch.service;
 import br.com.cryptopricesearch.client.coingecko.CoinGeckoClient;
 import br.com.cryptopricesearch.controller.GetCoinResponse;
 import br.com.cryptopricesearch.dto.PageResponse;
-import br.com.cryptopricesearch.dto.crypto.CryptoPriceResponse;
 import br.com.cryptopricesearch.dto.crypto.GetPriceResponse;
 import org.springframework.stereotype.Service;
 
