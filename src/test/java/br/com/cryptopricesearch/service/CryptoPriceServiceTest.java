@@ -2,6 +2,7 @@ package br.com.cryptopricesearch.service;
 
 import br.com.cryptopricesearch.client.coingecko.CoinGeckoClient;
 import br.com.cryptopricesearch.dto.crypto.CryptoPriceResponse;
+import br.com.cryptopricesearch.dto.crypto.GetPriceResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -26,7 +27,7 @@ class CryptoPriceServiceTest {
     void returnsPriceUsingNormalizedCurrency() {
         when(coinGeckoClient.getPrice("bitcoin", "usd")).thenReturn(new BigDecimal("65000.50"));
 
-        CryptoPriceResponse response = cryptoPriceService.getPrice("bitcoin", "USD");
+        GetPriceResponse response = cryptoPriceService.getPrice("bitcoin", "USD");
 
         assertEquals("bitcoin", response.coinId());
         assertEquals("usd", response.currency());

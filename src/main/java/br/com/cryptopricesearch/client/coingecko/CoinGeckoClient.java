@@ -1,5 +1,7 @@
 package br.com.cryptopricesearch.client.coingecko;
 
+import br.com.cryptopricesearch.controller.GetCoinResponse;
+import br.com.cryptopricesearch.dto.PageResponse;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
 import org.springframework.core.ParameterizedTypeReference;
@@ -48,5 +50,9 @@ public class CoinGeckoClient {
         } catch (RestClientException exception) {
             throw new CoinGeckoUnavailableException();
         }
+    }
+
+    public PageResponse<GetCoinResponse> getMarketCoins(String currency, String order, Integer numberOfResults, Integer page) {
+        return null;
     }
 }
