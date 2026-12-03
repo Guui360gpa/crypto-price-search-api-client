@@ -1,4 +1,12 @@
 package br.com.cryptopricesearch.dto;
 
-public record PageResponse() {
+import java.util.List;
+
+public record PageResponse<T>(
+        List<T> content,
+        Integer currentPage,
+        Integer pageSize,
+        Boolean hasNext,
+        Boolean hasPrevious
+) {
 }
