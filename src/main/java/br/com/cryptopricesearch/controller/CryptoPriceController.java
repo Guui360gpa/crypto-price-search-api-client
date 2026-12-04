@@ -2,6 +2,7 @@ package br.com.cryptopricesearch.controller;
 
 import br.com.cryptopricesearch.dto.crypto.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.GetPriceResponse;
+import br.com.cryptopricesearch.dto.crypto.SearchResponse;
 import br.com.cryptopricesearch.model.Order;
 import br.com.cryptopricesearch.service.CryptoPriceService;
 import org.springframework.data.domain.Pageable;
@@ -36,6 +37,11 @@ public class CryptoPriceController {
             @RequestParam(defaultValue = "MARKET_CAP_DESC") Order order,
             @PageableDefault(size = 10) Pageable pageable) {
            return ResponseEntity.ok(cryptoPriceService.getMarketCoins(currency,order,pageable));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<SearchResponse> search(@RequestParam String query) {
+        return ResponseEntity.ok(cryptoPriceService.search(query));
     }
 
 
