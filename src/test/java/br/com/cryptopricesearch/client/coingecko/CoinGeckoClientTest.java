@@ -151,5 +151,46 @@ class CoinGeckoClientTest {
     }
 
 
+    @Test
+    void returnsMarketCoinsWithoutNextPage() {
+        Pageable pageable = PageRequest.of(0, 2);
+
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/coins/markets" +
+                                "?vs_currency=usd&order=market_cap_desc&per_page=3&page=1"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess(
+                        """
+                        [
+                            {
+                                "id": "bitcoin",
+                                "symbol": "btc",
+                                "name": "Bitcoin",
+                                "current_price": 65000.50
+                            },
+                            {
+                                "id": "ethereum",
+                                "symbol": "eth",
+                                "name": "Ethereum",
+                                "current_price": 3000.00
+                            }
+                        ]
+                        """,
+                        MediaType.APPLICATION_JSON
+                ));
+
+        Slice<GetCoinResponse> response =
+                coinGeckoClient.getMarketCoins(
+                        "USD",
+                        Order.MARKET_CAP_DESC,
+                        pageable
+                );
+
+        assertEquals(2, response.getNumberOfElements());
+        assertFalse(response.hasNext());
+
+        mockServer.verify();
+    }
+
 
 }
