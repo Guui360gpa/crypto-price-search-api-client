@@ -1,5 +1,6 @@
 package br.com.cryptopricesearch.client.coingecko;
 
+import br.com.cryptopricesearch.exception.CoinNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
@@ -55,6 +56,26 @@ class CoinGeckoClientTest {
 
         mockServer.verify();
     }
+
+
+    @Test
+    void throwsCoinNotFoundExceptionWhenPriceIsMissing() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess(
+                        "{}",
+                        MediaType.APPLICATION_JSON
+                ));
+
+        assertThrows(
+                CoinNotFoundException.class,
+                () -> coinGeckoClient.getPrice("bitcoin", "USD")
+        );
+
+        mockServer.verify();
+    }
+
 
 
 }
