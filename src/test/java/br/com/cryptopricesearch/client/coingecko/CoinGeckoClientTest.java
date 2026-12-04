@@ -1,9 +1,14 @@
 package br.com.cryptopricesearch.client.coingecko;
 
+import br.com.cryptopricesearch.dto.crypto.GetCoinResponse;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
+import br.com.cryptopricesearch.model.Order;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -93,6 +98,58 @@ class CoinGeckoClientTest {
 
         mockServer.verify();
     }
+
+
+    @Test
+    void returnsMarketCoinsWithNextPage() {
+        Pageable pageable = PageRequest.of(0, 2);
+
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/coins/markets" +
+                                "?vs_currency=usd&order=market_cap_desc&per_page=3&page=1"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess(
+                        """
+                        [
+                            {
+                                "id": "bitcoin",
+                                "symbol": "btc",
+                                "name": "Bitcoin",
+                                "current_price": 65000.50
+                            },
+                            {
+                                "id": "ethereum",
+                                "symbol": "eth",
+                                "name": "Ethereum",
+                                "current_price": 3000.00
+                            },
+                            {
+                                "id": "solana",
+                                "symbol": "sol",
+                                "name": "Solana",
+                                "current_price": 150.00
+                            }
+                        ]
+                        """,
+                        MediaType.APPLICATION_JSON
+                ));
+
+        Slice<GetCoinResponse> response =
+                coinGeckoClient.getMarketCoins(
+                        "USD",
+                        Order.MARKET_CAP_DESC,
+                        pageable
+                );
+
+        assertEquals(2, response.getNumberOfElements());
+        assertTrue(response.hasNext());
+
+        assertEquals("bitcoin", response.getContent().get(0).id());
+        assertEquals("ethereum", response.getContent().get(1).id());
+
+        mockServer.verify();
+    }
+
 
 
 }
