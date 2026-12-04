@@ -3,6 +3,7 @@ package br.com.cryptopricesearch.service;
 import br.com.cryptopricesearch.client.coingecko.CoinGeckoClient;
 import br.com.cryptopricesearch.dto.crypto.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.GetPriceResponse;
+import br.com.cryptopricesearch.dto.crypto.SearchResponse;
 import br.com.cryptopricesearch.model.Order;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -30,5 +31,11 @@ public class CryptoPriceService {
         String normalizedCurrency = currency.toLowerCase(Locale.ROOT);
 
         return  coinGeckoClient.getMarketCoins(normalizedCurrency, order, pageable);
+    }
+
+    public SearchResponse search (String query) {
+        String normalizedQuery = query.toLowerCase(Locale.ROOT);
+
+        return coinGeckoClient.search(normalizedQuery);
     }
 }
