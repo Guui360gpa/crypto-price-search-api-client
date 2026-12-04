@@ -1,4 +1,8 @@
 package br.com.cryptopricesearch.dto.crypto;
 
-public class SearchResponse {
+import java.util.List;
+
+public record SearchResponse(
+        List<SearchCoinResponse> coins
+) {
 }
