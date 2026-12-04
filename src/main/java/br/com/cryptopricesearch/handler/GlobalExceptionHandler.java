@@ -50,7 +50,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleCoinGeckoUnavailable() {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.SERVICE_UNAVAILABLE,
-                "The price service is temporarily unavailable"
+                "The external service is temporarily unavailable."
         );
         problemDetail.setTitle("External service unavailable");
         return problemDetail;

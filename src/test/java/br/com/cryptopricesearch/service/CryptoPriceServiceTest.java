@@ -2,16 +2,24 @@ package br.com.cryptopricesearch.service;
 
 import br.com.cryptopricesearch.client.coingecko.CoinGeckoClient;
 
+import br.com.cryptopricesearch.dto.crypto.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.GetPriceResponse;
+import br.com.cryptopricesearch.model.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,5 +40,34 @@ class CryptoPriceServiceTest {
         assertEquals("bitcoin", response.coinId());
         assertEquals("usd", response.currency());
         assertEquals(new BigDecimal("65000.50"), response.price());
+    }
+
+    @Test
+    void returnsMarketCoinsUsingNormalizedCurrency() {
+        Pageable pageable = PageRequest.of(0,10);
+
+        Slice<GetCoinResponse> expectedResponse =
+                new SliceImpl<>(List.of(),pageable,false);
+
+        when(coinGeckoClient.getMarketCoins(
+                "usd",
+                Order.MARKET_CAP_DESC,
+                pageable
+        )).thenReturn(expectedResponse);
+
+        Slice<GetCoinResponse> response =
+                cryptoPriceService.getMarketCoins(
+                        "USD",
+                        Order.MARKET_CAP_DESC,
+                        pageable
+                );
+
+        assertEquals(expectedResponse, response);
+
+        verify(coinGeckoClient).getMarketCoins(
+                "usd",
+                Order.MARKET_CAP_DESC,
+                pageable
+        );
     }
 }
