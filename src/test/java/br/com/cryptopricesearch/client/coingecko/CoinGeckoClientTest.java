@@ -306,6 +306,20 @@ class CoinGeckoClientTest {
     }
 
 
+    @Test
+    void throwsCoinGeckoUnavailableExceptionWhenSearchApiFails() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/search?query=bitcoin"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withServerError());
+
+        assertThrows(
+                CoinGeckoUnavailableException.class,
+                () -> coinGeckoClient.search("BITCOIN")
+        );
+
+        mockServer.verify();
+    }
 
 
 }
