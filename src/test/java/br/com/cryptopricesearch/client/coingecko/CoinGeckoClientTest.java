@@ -1,5 +1,6 @@
 package br.com.cryptopricesearch.client.coingecko;
 
+import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,7 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class CoinGeckoClientTest {
@@ -76,6 +78,21 @@ class CoinGeckoClientTest {
         mockServer.verify();
     }
 
+
+    @Test
+    void throwsCoinGeckoUnavailableExceptionWhenApiFails() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withServerError());
+
+        assertThrows(
+                CoinGeckoUnavailableException.class,
+                () -> coinGeckoClient.getPrice("bitcoin", "USD")
+        );
+
+        mockServer.verify();
+    }
 
 
 }
