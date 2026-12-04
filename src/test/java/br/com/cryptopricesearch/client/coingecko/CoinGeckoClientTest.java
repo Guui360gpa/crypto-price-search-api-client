@@ -289,4 +289,23 @@ class CoinGeckoClientTest {
     }
 
 
+    @Test
+    void returnsEmptySearchResponseWhenApiResponseIsNull() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/search?query=bitcoin"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess());
+
+        SearchResponse response = coinGeckoClient.search("BITCOIN");
+
+        assertNotNull(response);
+        assertNotNull(response.coins());
+        assertTrue(response.coins().isEmpty());
+
+        mockServer.verify();
+    }
+
+
+
+
 }
