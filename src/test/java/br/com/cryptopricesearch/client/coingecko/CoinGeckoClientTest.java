@@ -1,6 +1,7 @@
 package br.com.cryptopricesearch.client.coingecko;
 
 import br.com.cryptopricesearch.dto.crypto.GetCoinResponse;
+import br.com.cryptopricesearch.dto.crypto.SearchResponse;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
 import br.com.cryptopricesearch.model.Order;
@@ -236,6 +237,53 @@ class CoinGeckoClientTest {
                         pageable
                 )
         );
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void returnsSearchResultsSuccessfully() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/search?query=bitcoin"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header("x-cg-demo-api-key", "test-api-key"))
+                .andRespond(withSuccess(
+                        """
+                        {
+                            "coins": [
+                                {
+                                    "id": "bitcoin",
+                                    "name": "Bitcoin",
+                                    "symbol": "BTC",
+                                    "market_cap_rank": 1,
+                                    "thumb": "https://example.com/bitcoin-thumb.png",
+                                    "large": "https://example.com/bitcoin.png"
+                                },
+                                {
+                                    "id": "ethereum",
+                                    "name": "Ethereum",
+                                    "symbol": "ETH",
+                                    "market_cap_rank": 2,
+                                    "thumb": "https://example.com/ethereum-thumb.png",
+                                    "large": "https://example.com/ethereum.png"
+                                }
+                            ]
+                        }
+                        """,
+                        MediaType.APPLICATION_JSON
+                ));
+
+        SearchResponse response = coinGeckoClient.search("BITCOIN");
+
+        assertNotNull(response);
+        assertEquals(2, response.coins().size());
+
+        assertEquals("bitcoin", response.coins().get(0).id());
+        assertEquals("Bitcoin", response.coins().get(0).name());
+        assertEquals("BTC", response.coins().get(0).symbol());
+
+        assertEquals("ethereum", response.coins().get(1).id());
 
         mockServer.verify();
     }
