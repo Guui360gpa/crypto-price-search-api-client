@@ -218,4 +218,27 @@ class CoinGeckoClientTest {
     }
 
 
+    @Test
+    void throwsCoinGeckoUnavailableExceptionWhenMarketApiFails() {
+        Pageable pageable = PageRequest.of(0, 10);
+
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/coins/markets" +
+                                "?vs_currency=usd&order=market_cap_desc&per_page=11&page=1"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withServerError());
+
+        assertThrows(
+                CoinGeckoUnavailableException.class,
+                () -> coinGeckoClient.getMarketCoins(
+                        "USD",
+                        Order.MARKET_CAP_DESC,
+                        pageable
+                )
+        );
+
+        mockServer.verify();
+    }
+
+
 }
