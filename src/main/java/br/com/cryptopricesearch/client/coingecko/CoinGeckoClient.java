@@ -1,6 +1,8 @@
 package br.com.cryptopricesearch.client.coingecko;
 
 import br.com.cryptopricesearch.dto.crypto.GetCoinResponse;
+import br.com.cryptopricesearch.dto.crypto.SearchCoinResponse;
+import br.com.cryptopricesearch.dto.crypto.SearchResponse;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
 import br.com.cryptopricesearch.model.Order;
@@ -88,5 +90,27 @@ public class CoinGeckoClient {
         }catch (RestClientException ex)  {
             throw new CoinGeckoUnavailableException();
         }
+    }
+
+    public SearchResponse search(String query){
+
+        String normalizedQuery = query.toLowerCase(Locale.ROOT);
+
+        try {
+
+            SearchResponse response = restClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/search")
+                            .queryParam("query",normalizedQuery)
+                            .build())
+                    .retrieve()
+                    .body(SearchResponse.class);
+
+            return response == null ? new SearchResponse(List.of()) : response;
+
+        } catch (RestClientException ex) {
+            throw new CoinGeckoUnavailableException();
+        }
+
     }
 }
