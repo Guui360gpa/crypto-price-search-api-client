@@ -4,6 +4,7 @@ import br.com.cryptopricesearch.client.coingecko.CoinGeckoClient;
 
 import br.com.cryptopricesearch.dto.crypto.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.GetPriceResponse;
+import br.com.cryptopricesearch.dto.crypto.SearchResponse;
 import br.com.cryptopricesearch.model.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -69,5 +70,21 @@ class CryptoPriceServiceTest {
                 Order.MARKET_CAP_DESC,
                 pageable
         );
+    }
+
+    @Test
+    void returnsSearchResultsUsingNormalizedQuery() {
+        SearchResponse expectedResponse =
+                new SearchResponse(List.of());
+
+        when(coinGeckoClient.search("bitcoin"))
+                .thenReturn(expectedResponse);
+
+        SearchResponse response =
+                cryptoPriceService.search("BITCOIN");
+
+        assertEquals(expectedResponse, response);
+
+        verify(coinGeckoClient).search("bitcoin");
     }
 }
