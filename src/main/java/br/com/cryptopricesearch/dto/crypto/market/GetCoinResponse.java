@@ -1,4 +1,4 @@
-package br.com.cryptopricesearch.dto.crypto;
+package br.com.cryptopricesearch.dto.crypto.market;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

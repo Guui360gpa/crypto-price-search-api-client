@@ -1,4 +1,4 @@
-package br.com.cryptopricesearch.dto.crypto;
+package br.com.cryptopricesearch.dto.crypto.search;
 
 import java.util.List;
 

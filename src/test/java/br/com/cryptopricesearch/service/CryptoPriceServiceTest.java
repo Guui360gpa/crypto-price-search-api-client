@@ -2,9 +2,9 @@ package br.com.cryptopricesearch.service;
 
 import br.com.cryptopricesearch.client.coingecko.CoinGeckoClient;
 
-import br.com.cryptopricesearch.dto.crypto.GetCoinResponse;
-import br.com.cryptopricesearch.dto.crypto.GetPriceResponse;
-import br.com.cryptopricesearch.dto.crypto.SearchResponse;
+import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
+import br.com.cryptopricesearch.dto.crypto.price.GetPriceResponse;
+import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
 import br.com.cryptopricesearch.model.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

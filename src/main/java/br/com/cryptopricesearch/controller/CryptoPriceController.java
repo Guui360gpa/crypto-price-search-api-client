@@ -1,9 +1,9 @@
 package br.com.cryptopricesearch.controller;
 
-import br.com.cryptopricesearch.dto.crypto.CoinDetailsResponse;
-import br.com.cryptopricesearch.dto.crypto.GetCoinResponse;
-import br.com.cryptopricesearch.dto.crypto.GetPriceResponse;
-import br.com.cryptopricesearch.dto.crypto.SearchResponse;
+import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
+import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
+import br.com.cryptopricesearch.dto.crypto.price.GetPriceResponse;
+import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
 import br.com.cryptopricesearch.model.Order;
 import br.com.cryptopricesearch.service.CryptoPriceService;
 import org.springframework.data.domain.Pageable;

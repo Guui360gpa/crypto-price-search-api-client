@@ -1,7 +1,7 @@
 package br.com.cryptopricesearch.client.coingecko;
 
-import br.com.cryptopricesearch.dto.crypto.GetCoinResponse;
-import br.com.cryptopricesearch.dto.crypto.SearchResponse;
+import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
+import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
 import br.com.cryptopricesearch.model.Order;
