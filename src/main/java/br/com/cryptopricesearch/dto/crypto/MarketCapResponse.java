@@ -2,7 +2,7 @@ package br.com.cryptopricesearch.dto.crypto;
 
 import java.math.BigDecimal;
 
-public record MarketDataResponse(
+public record MarketCapResponse(
         BigDecimal btc,
         BigDecimal usd,
         BigDecimal eur
