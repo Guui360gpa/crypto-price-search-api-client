@@ -1,5 +1,6 @@
 package br.com.cryptopricesearch.controller;
 
+import br.com.cryptopricesearch.dto.crypto.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.GetPriceResponse;
 import br.com.cryptopricesearch.dto.crypto.SearchResponse;
@@ -25,7 +26,7 @@ public class CryptoPriceController {
         this.cryptoPriceService = cryptoPriceService;
     }
 
-    @GetMapping("/{coinId}")
+    @GetMapping("/coin/{coinId}")
     public ResponseEntity<GetPriceResponse> getPrice(@PathVariable String coinId,
                                                      @RequestParam(defaultValue = "usd") String currency) {
         return ResponseEntity.ok(cryptoPriceService.getPrice(coinId, currency));
@@ -42,6 +43,11 @@ public class CryptoPriceController {
     @GetMapping("/search")
     public ResponseEntity<SearchResponse> search(@RequestParam String query) {
         return ResponseEntity.ok(cryptoPriceService.search(query));
+    }
+
+    @GetMapping("/coin/details/{coinId}")
+    public ResponseEntity<CoinDetailsResponse> getCoinDetails (@PathVariable String coinId) {
+        return ResponseEntity.ok(cryptoPriceService.getCoinDetails(coinId));
     }
 
 

@@ -1,6 +1,7 @@
 package br.com.cryptopricesearch.service;
 
 import br.com.cryptopricesearch.client.coingecko.CoinGeckoClient;
+import br.com.cryptopricesearch.dto.crypto.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.GetPriceResponse;
 import br.com.cryptopricesearch.dto.crypto.SearchResponse;
@@ -37,5 +38,9 @@ public class CryptoPriceService {
         String normalizedQuery = query.toLowerCase(Locale.ROOT);
 
         return coinGeckoClient.search(normalizedQuery);
+    }
+
+    public CoinDetailsResponse getCoinDetails (String coinId) {
+        return coinGeckoClient.getCoinDetails(coinId);
     }
 }
