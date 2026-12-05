@@ -1,5 +1,6 @@
 package br.com.cryptopricesearch.client.coingecko;
 
+import br.com.cryptopricesearch.dto.crypto.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.SearchResponse;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
@@ -10,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.SliceImpl;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import java.math.BigDecimal;
@@ -111,5 +113,23 @@ public class CoinGeckoClient {
             throw new CoinGeckoUnavailableException();
         }
 
+    }
+
+    public CoinDetailsResponse getCoinDetails(String coinId) {
+
+        try {
+
+            return restClient.get()
+                    .uri( uriBuilder -> uriBuilder
+                            .path("/coins/{id}")
+                            .build(coinId))
+                    .retrieve()
+                    .body(CoinDetailsResponse.class);
+
+        } catch (HttpClientErrorException.NotFound ex) {
+            throw new CoinNotFoundException();
+        } catch (RestClientException ex) {
+            throw new CoinGeckoUnavailableException();
+        }
     }
 }
