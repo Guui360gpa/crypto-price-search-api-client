@@ -6,6 +6,7 @@ import br.com.cryptopricesearch.dto.crypto.price.GetPriceResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
 import br.com.cryptopricesearch.model.Order;
 import br.com.cryptopricesearch.service.CryptoPriceService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.web.PageableDefault;
@@ -18,13 +19,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/crypto/prices")
+@RequiredArgsConstructor
 public class CryptoPriceController {
 
     private final CryptoPriceService cryptoPriceService;
-
-    public CryptoPriceController(CryptoPriceService cryptoPriceService) {
-        this.cryptoPriceService = cryptoPriceService;
-    }
 
     @GetMapping("/coin/{coinId}")
     public ResponseEntity<GetPriceResponse> getPrice(@PathVariable String coinId,

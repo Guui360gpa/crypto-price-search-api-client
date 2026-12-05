@@ -6,6 +6,7 @@ import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
 import br.com.cryptopricesearch.model.Order;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -22,13 +23,10 @@ import java.util.Locale;
 import java.util.Map;
 
 @Component
+@RequiredArgsConstructor
 public class CoinGeckoClient {
 
     private final RestClient restClient;
-
-    public CoinGeckoClient(RestClient coinGeckoRestClient) {
-        this.restClient = coinGeckoRestClient;
-    }
 
     public BigDecimal getPrice(String coinId, String currency) {
 

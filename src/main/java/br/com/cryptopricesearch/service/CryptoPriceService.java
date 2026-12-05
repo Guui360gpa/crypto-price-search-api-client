@@ -6,6 +6,7 @@ import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.price.GetPriceResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
 import br.com.cryptopricesearch.model.Order;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
@@ -13,13 +14,10 @@ import java.math.BigDecimal;
 import java.util.Locale;
 
 @Service
+@RequiredArgsConstructor
 public class CryptoPriceService {
 
     private final CoinGeckoClient coinGeckoClient;
-
-    public CryptoPriceService(CoinGeckoClient coinGeckoClient) {
-        this.coinGeckoClient = coinGeckoClient;
-    }
 
     public GetPriceResponse getPrice(String coinId, String currency) {
         String normalizedCurrency = currency.toLowerCase(Locale.ROOT);
