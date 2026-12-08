@@ -1,6 +1,7 @@
 package br.com.cryptopricesearch.service;
 
 import br.com.cryptopricesearch.client.coingecko.CoinGeckoClient;
+import br.com.cryptopricesearch.dto.crypto.chart.MarketChartRequest;
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
@@ -44,9 +45,19 @@ public class CryptoPriceService {
         return coinGeckoClient.getCoinDetails(coinId);
     }
 
-    public MarketChartResponse getMarketChart (String coinId, String currency, String days, Interval interval, String precision) {
-        String normalizedCurrency = currency.toLowerCase(Locale.ROOT);
+    public MarketChartResponse getMarketChart(String coinId, MarketChartRequest request) {
+        String normalizedCurrency = request.currency().toLowerCase(Locale.ROOT);
 
-        return coinGeckoClient.getMarketChart(coinId,normalizedCurrency,days,interval,precision);
+        String precision = request.precision() != null
+                ? request.precision().toString()
+                : null;
+
+        return coinGeckoClient.getMarketChart(
+                coinId,
+                normalizedCurrency,
+                request.days(),
+                request.interval(),
+                precision
+        );
     }
 }
