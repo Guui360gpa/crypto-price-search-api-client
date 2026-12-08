@@ -1,10 +1,12 @@
 package br.com.cryptopricesearch.service;
 
 import br.com.cryptopricesearch.client.coingecko.CoinGeckoClient;
+import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.price.GetPriceResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
+import br.com.cryptopricesearch.model.Interval;
 import br.com.cryptopricesearch.model.Order;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -40,5 +42,11 @@ public class CryptoPriceService {
 
     public CoinDetailsResponse getCoinDetails (String coinId) {
         return coinGeckoClient.getCoinDetails(coinId);
+    }
+
+    public MarketChartResponse getMarketChart (String coinId, String currency, String days, Interval interval, String precision) {
+        String normalizedCurrency = currency.toLowerCase(Locale.ROOT);
+
+        return coinGeckoClient.getMarketChart(coinId,normalizedCurrency,days,interval,precision);
     }
 }
