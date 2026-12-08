@@ -133,7 +133,39 @@ public class CoinGeckoClient {
         }
     }
 
-    public MarketChartResponse getMarketChart(String coinId, String days, Interval interval, Integer precision) {
-        return null;
+    public MarketChartResponse getMarketChart(
+            String coinId,
+            String currency,
+            String days,
+            Interval interval,
+            String precision
+    ) {
+
+        String normalizedCurrency = currency.toLowerCase(Locale.ROOT);
+
+        try {
+            return restClient.get()
+                    .uri(uriBuilder -> {
+                        uriBuilder
+                                .path("/coins/{id}/market_chart")
+                                .queryParam("vs_currency", normalizedCurrency)
+                                .queryParam("days", days);
+
+                        if (interval != null) {
+                            uriBuilder.queryParam("interval", interval.getValue());
+                        }
+
+                        if (precision != null) {
+                            uriBuilder.queryParam("precision", precision);
+                        }
+
+                        return uriBuilder.build(coinId);
+                    })
+                    .retrieve()
+                    .body(MarketChartResponse.class);
+
+        } catch (RestClientException ex) {
+            throw new CoinGeckoUnavailableException();
+        }
     }
 }
