@@ -130,4 +130,6 @@ public class CoinGeckoClient {
             throw new CoinGeckoUnavailableException();
         }
     }
+
+
 }
