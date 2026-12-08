@@ -1,21 +1,20 @@
 package br.com.cryptopricesearch.controller;
 
+import br.com.cryptopricesearch.dto.crypto.chart.MarketChartRequest;
+import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.price.GetPriceResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
 import br.com.cryptopricesearch.model.Order;
 import br.com.cryptopricesearch.service.CryptoPriceService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/crypto/prices")
@@ -46,6 +45,14 @@ public class CryptoPriceController {
     @GetMapping("/coin/details/{coinId}")
     public ResponseEntity<CoinDetailsResponse> getCoinDetails (@PathVariable String coinId) {
         return ResponseEntity.ok(cryptoPriceService.getCoinDetails(coinId));
+    }
+
+    @GetMapping("/{coinId}/market-chart")
+    public MarketChartResponse getMarketChart(
+            @PathVariable String coinId,
+            @Valid @ModelAttribute MarketChartRequest request
+    ) {
+        return cryptoPriceService.getMarketChart(coinId, request);
     }
 
 
