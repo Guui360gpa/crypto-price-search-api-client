@@ -1,10 +1,12 @@
 package br.com.cryptopricesearch.client.coingecko;
 
+import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
+import br.com.cryptopricesearch.model.Interval;
 import br.com.cryptopricesearch.model.Order;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
@@ -131,5 +133,7 @@ public class CoinGeckoClient {
         }
     }
 
-
+    public MarketChartResponse getMarketChart(String coinId, String days, Interval interval, Integer precision) {
+        return null;
+    }
 }
