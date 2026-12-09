@@ -175,7 +175,7 @@ public class CoinGeckoClient {
             String from,
             String to,
             Interval interval,
-            Integer precision
+            String precision
     ) {
         String normalizedCurrency = currency.toLowerCase(Locale.ROOT);
 
