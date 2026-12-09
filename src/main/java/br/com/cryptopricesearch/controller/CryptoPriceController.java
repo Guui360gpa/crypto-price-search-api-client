@@ -1,5 +1,6 @@
 package br.com.cryptopricesearch.controller;
 
+import br.com.cryptopricesearch.dto.crypto.chart.MarketChartRangeRequest;
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartRequest;
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
@@ -53,6 +54,14 @@ public class CryptoPriceController {
             @Valid @ModelAttribute MarketChartRequest request
     ) {
         return cryptoPriceService.getMarketChart(coinId, request);
+    }
+
+    @GetMapping("/{coinId}/market-chart/range")
+    public MarketChartResponse getMarketChartRange(
+            @PathVariable String coinId,
+            @Valid @ModelAttribute MarketChartRangeRequest request
+    ) {
+        return cryptoPriceService.getMarketChartRange(coinId, request);
     }
 
 
