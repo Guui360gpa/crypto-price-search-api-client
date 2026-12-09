@@ -168,4 +168,41 @@ public class CoinGeckoClient {
             throw new CoinGeckoUnavailableException();
         }
     }
+
+    public MarketChartResponse getMarketChartRange(
+            String coinId,
+            String currency,
+            String from,
+            String to,
+            Interval interval,
+            Integer precision
+    ) {
+        String normalizedCurrency = currency.toLowerCase(Locale.ROOT);
+
+        try {
+            return restClient.get()
+                    .uri(uriBuilder -> {
+                        uriBuilder
+                                .path("/coins/{id}/market_chart/range")
+                                .queryParam("vs_currency", normalizedCurrency)
+                                .queryParam("from", from)
+                                .queryParam("to", to);
+
+                        if (interval != null) {
+                            uriBuilder.queryParam("interval", interval.getValue());
+                        }
+
+                        if (precision != null) {
+                            uriBuilder.queryParam("precision", precision);
+                        }
+
+                        return uriBuilder.build(coinId);
+                    })
+                    .retrieve()
+                    .body(MarketChartResponse.class);
+
+        } catch (RestClientException ex) {
+            throw new CoinGeckoUnavailableException();
+        }
+    }
 }
