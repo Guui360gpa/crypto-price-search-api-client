@@ -8,6 +8,7 @@ import br.com.cryptopricesearch.exception.CoinNotFoundException;
 import br.com.cryptopricesearch.exception.InvalidCoinGeckoRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -35,6 +36,16 @@ public class GlobalExceptionHandler {
                 "Invalid email or password"
         );
         problemDetail.setTitle("Authentication failed");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail handleAuthentication() {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNAUTHORIZED,
+                "A valid bearer token is required to access this resource."
+        );
+        problemDetail.setTitle("Unauthorized");
         return problemDetail;
     }
 
