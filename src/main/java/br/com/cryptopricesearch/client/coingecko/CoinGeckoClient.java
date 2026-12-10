@@ -118,7 +118,7 @@ public class CoinGeckoClient {
 
         try {
 
-            return restClient.get()
+            CoinDetailsResponse response = restClient.get()
                     .uri( uriBuilder -> uriBuilder
                             .path("/coins/{id}")
                             // Por padrao a CoinGecko inclui traducoes e ate 100 tickers, nao usados aqui
@@ -127,6 +127,13 @@ public class CoinGeckoClient {
                             .build(coinId))
                     .retrieve()
                     .body(CoinDetailsResponse.class);
+
+            // 200 sem corpo e uma resposta inesperada: nao ha "detalhe vazio" que faca sentido
+            if (response == null) {
+                throw new CoinGeckoUnavailableException();
+            }
+
+            return response;
 
         } catch (RestClientException ex) {
             throw translateException(ex);
@@ -144,7 +151,7 @@ public class CoinGeckoClient {
         String normalizedCurrency = currency.toLowerCase(Locale.ROOT);
 
         try {
-            return restClient.get()
+            MarketChartResponse response = restClient.get()
                     .uri(uriBuilder -> {
                         uriBuilder
                                 .path("/coins/{id}/market_chart")
@@ -164,6 +171,8 @@ public class CoinGeckoClient {
                     .retrieve()
                     .body(MarketChartResponse.class);
 
+            return response == null ? emptyChart() : response;
+
         } catch (RestClientException ex) {
             throw translateException(ex);
         }
@@ -180,7 +189,7 @@ public class CoinGeckoClient {
         String normalizedCurrency = currency.toLowerCase(Locale.ROOT);
 
         try {
-            return restClient.get()
+            MarketChartResponse response = restClient.get()
                     .uri(uriBuilder -> {
                         uriBuilder
                                 .path("/coins/{id}/market_chart/range")
@@ -201,9 +210,15 @@ public class CoinGeckoClient {
                     .retrieve()
                     .body(MarketChartResponse.class);
 
+            return response == null ? emptyChart() : response;
+
         } catch (RestClientException ex) {
             throw translateException(ex);
         }
+    }
+
+    private MarketChartResponse emptyChart() {
+        return new MarketChartResponse(List.of(), List.of(), List.of());
     }
 
     /**

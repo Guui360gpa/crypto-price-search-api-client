@@ -1,5 +1,6 @@
 package br.com.cryptopricesearch.client.coingecko;
 
+import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
@@ -7,6 +8,7 @@ import br.com.cryptopricesearch.exception.CoinGeckoRateLimitException;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
 import br.com.cryptopricesearch.exception.InvalidCoinGeckoRequestException;
+import br.com.cryptopricesearch.model.Interval;
 import br.com.cryptopricesearch.model.Order;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -489,6 +491,124 @@ class CoinGeckoClientTest {
         assertEquals(new BigDecimal("1180000000000"), response.marketData().marketCap().get("eur"));
 
         assertEquals(new BigDecimal("1.88"), response.marketData().priceChangePercentage24h());
+
+        mockServer.verify();
+    }
+
+
+    private static final String CHART_JSON = """
+            {
+                "prices": [[1700000000000, 37000.5], [1700086400000, 37500.25]],
+                "market_caps": [[1700000000000, 720000000000], [1700086400000, 730000000000]],
+                "total_volumes": [[1700000000000, 15000000000], [1700086400000, 16000000000]]
+            }
+            """;
+
+
+    @Test
+    void returnsMarketChartWithOptionalParameters() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart" +
+                                "?vs_currency=usd&days=30&interval=daily&precision=2"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header("x-cg-demo-api-key", "test-api-key"))
+                .andRespond(withSuccess(CHART_JSON, MediaType.APPLICATION_JSON));
+
+        MarketChartResponse response =
+                coinGeckoClient.getMarketChart("bitcoin", "USD", 30, Interval.DAILY, "2");
+
+        assertEquals(2, response.prices().size());
+        assertEquals(new BigDecimal("37000.5"), response.prices().get(0).get(1));
+        assertEquals(2, response.marketCaps().size());
+        assertEquals(2, response.totalVolumes().size());
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void omitsOptionalParametersFromMarketChartWhenNull() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=7"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess(CHART_JSON, MediaType.APPLICATION_JSON));
+
+        MarketChartResponse response =
+                coinGeckoClient.getMarketChart("bitcoin", "usd", 7, null, null);
+
+        assertEquals(2, response.prices().size());
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void returnsMarketChartRangeWithOptionalParameters() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart/range" +
+                                "?vs_currency=usd&from=1700000000&to=1700086400&interval=hourly&precision=4"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header("x-cg-demo-api-key", "test-api-key"))
+                .andRespond(withSuccess(CHART_JSON, MediaType.APPLICATION_JSON));
+
+        MarketChartResponse response = coinGeckoClient.getMarketChartRange(
+                "bitcoin", "USD", 1700000000L, 1700086400L, Interval.HOURLY, "4");
+
+        assertEquals(2, response.prices().size());
+        assertEquals(new BigDecimal("37500.25"), response.prices().get(1).get(1));
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void returnsEmptyMarketChartWhenApiResponseIsNull() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=7"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess());
+
+        MarketChartResponse response =
+                coinGeckoClient.getMarketChart("bitcoin", "usd", 7, null, null);
+
+        assertNotNull(response);
+        assertTrue(response.prices().isEmpty());
+        assertTrue(response.marketCaps().isEmpty());
+        assertTrue(response.totalVolumes().isEmpty());
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void returnsEmptyMarketChartRangeWhenApiResponseIsNull() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart/range" +
+                                "?vs_currency=usd&from=1700000000&to=1700086400"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess());
+
+        MarketChartResponse response = coinGeckoClient.getMarketChartRange(
+                "bitcoin", "usd", 1700000000L, 1700086400L, null, null);
+
+        assertNotNull(response);
+        assertTrue(response.prices().isEmpty());
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void throwsCoinGeckoUnavailableExceptionWhenCoinDetailsBodyIsEmpty() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/coins/bitcoin?localization=false&tickers=false"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess());
+
+        assertThrows(
+                CoinGeckoUnavailableException.class,
+                () -> coinGeckoClient.getCoinDetails("bitcoin")
+        );
 
         mockServer.verify();
     }
