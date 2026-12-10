@@ -121,6 +121,9 @@ public class CoinGeckoClient {
             return restClient.get()
                     .uri( uriBuilder -> uriBuilder
                             .path("/coins/{id}")
+                            // Por padrao a CoinGecko inclui traducoes e ate 100 tickers, nao usados aqui
+                            .queryParam("localization", false)
+                            .queryParam("tickers", false)
                             .build(coinId))
                     .retrieve()
                     .body(CoinDetailsResponse.class);

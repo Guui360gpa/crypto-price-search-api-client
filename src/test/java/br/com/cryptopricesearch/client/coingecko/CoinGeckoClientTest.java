@@ -1,5 +1,6 @@
 package br.com.cryptopricesearch.client.coingecko;
 
+import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
 import br.com.cryptopricesearch.exception.CoinGeckoRateLimitException;
@@ -361,7 +362,7 @@ class CoinGeckoClientTest {
     @Test
     void throwsCoinNotFoundExceptionWhenCoinDetailsReturnNotFound() {
         mockServer.expect(requestTo(
-                        "https://api.coingecko.com/api/v3/coins/unknown-coin"))
+                        "https://api.coingecko.com/api/v3/coins/unknown-coin?localization=false&tickers=false"))
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withStatus(HttpStatus.NOT_FOUND));
 
@@ -436,6 +437,58 @@ class CoinGeckoClientTest {
                 CoinGeckoUnavailableException.class,
                 () -> coinGeckoClient.getPrice("bitcoin", "USD")
         );
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void returnsCoinDetailsWithPricesForAllCurrencies() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/coins/bitcoin?localization=false&tickers=false"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header("x-cg-demo-api-key", "test-api-key"))
+                .andRespond(withSuccess(
+                        """
+                        {
+                            "id": "bitcoin",
+                            "symbol": "btc",
+                            "name": "Bitcoin",
+                            "market_cap_rank": 1,
+                            "market_data": {
+                                "current_price": {
+                                    "brl": 350000.10,
+                                    "eur": 60000.20,
+                                    "usd": 65000.50,
+                                    "jpy": 9800000
+                                },
+                                "market_cap": {
+                                    "brl": 6900000000000,
+                                    "eur": 1180000000000,
+                                    "usd": 1280000000000,
+                                    "jpy": 193000000000000
+                                },
+                                "price_change_24h": 1200.75,
+                                "price_change_percentage_24h": 1.88
+                            }
+                        }
+                        """,
+                        MediaType.APPLICATION_JSON
+                ));
+
+        CoinDetailsResponse response = coinGeckoClient.getCoinDetails("bitcoin");
+
+        assertEquals("bitcoin", response.id());
+        assertEquals(1, response.marketCapRank());
+
+        assertEquals(4, response.marketData().currentPrice().size());
+        assertEquals(new BigDecimal("350000.10"), response.marketData().currentPrice().get("brl"));
+        assertEquals(new BigDecimal("65000.50"), response.marketData().currentPrice().get("usd"));
+
+        assertEquals(4, response.marketData().marketCap().size());
+        assertEquals(new BigDecimal("1180000000000"), response.marketData().marketCap().get("eur"));
+
+        assertEquals(new BigDecimal("1.88"), response.marketData().priceChangePercentage24h());
 
         mockServer.verify();
     }
