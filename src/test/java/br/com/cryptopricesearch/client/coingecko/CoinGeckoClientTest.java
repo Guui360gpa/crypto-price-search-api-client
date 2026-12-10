@@ -107,7 +107,7 @@ class CoinGeckoClientTest {
 
         mockServer.expect(requestTo(
                         "https://api.coingecko.com/api/v3/coins/markets" +
-                                "?vs_currency=usd&order=market_cap_desc&per_page=3&page=1"))
+                                "?vs_currency=usd&order=market_cap_desc&per_page=2&page=1"))
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withSuccess(
                         """
@@ -123,12 +123,6 @@ class CoinGeckoClientTest {
                                 "symbol": "eth",
                                 "name": "Ethereum",
                                 "current_price": 3000.00
-                            },
-                            {
-                                "id": "solana",
-                                "symbol": "sol",
-                                "name": "Solana",
-                                "current_price": 150.00
                             }
                         ]
                         """,
@@ -158,7 +152,7 @@ class CoinGeckoClientTest {
 
         mockServer.expect(requestTo(
                         "https://api.coingecko.com/api/v3/coins/markets" +
-                                "?vs_currency=usd&order=market_cap_desc&per_page=3&page=1"))
+                                "?vs_currency=usd&order=market_cap_desc&per_page=2&page=1"))
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withSuccess(
                         """
@@ -168,12 +162,6 @@ class CoinGeckoClientTest {
                                 "symbol": "btc",
                                 "name": "Bitcoin",
                                 "current_price": 65000.50
-                            },
-                            {
-                                "id": "ethereum",
-                                "symbol": "eth",
-                                "name": "Ethereum",
-                                "current_price": 3000.00
                             }
                         ]
                         """,
@@ -187,8 +175,52 @@ class CoinGeckoClientTest {
                         pageable
                 );
 
-        assertEquals(2, response.getNumberOfElements());
+        assertEquals(1, response.getNumberOfElements());
         assertFalse(response.hasNext());
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void requestsMatchingCoinGeckoPageForLaterPages() {
+        // Pagina 1 (base zero) com size 2 deve trazer os itens 3 e 4: page=2 e per_page=2 na CoinGecko
+        Pageable pageable = PageRequest.of(1, 2);
+
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/coins/markets" +
+                                "?vs_currency=usd&order=market_cap_desc&per_page=2&page=2"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess(
+                        """
+                        [
+                            {
+                                "id": "solana",
+                                "symbol": "sol",
+                                "name": "Solana",
+                                "current_price": 150.00
+                            },
+                            {
+                                "id": "ripple",
+                                "symbol": "xrp",
+                                "name": "XRP",
+                                "current_price": 0.50
+                            }
+                        ]
+                        """,
+                        MediaType.APPLICATION_JSON
+                ));
+
+        Slice<GetCoinResponse> response =
+                coinGeckoClient.getMarketCoins(
+                        "USD",
+                        Order.MARKET_CAP_DESC,
+                        pageable
+                );
+
+        assertEquals(1, response.getNumber());
+        assertEquals("solana", response.getContent().get(0).id());
+        assertEquals("ripple", response.getContent().get(1).id());
 
         mockServer.verify();
     }
@@ -200,7 +232,7 @@ class CoinGeckoClientTest {
 
         mockServer.expect(requestTo(
                         "https://api.coingecko.com/api/v3/coins/markets" +
-                                "?vs_currency=usd&order=market_cap_desc&per_page=11&page=1"))
+                                "?vs_currency=usd&order=market_cap_desc&per_page=10&page=1"))
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withSuccess());
 
@@ -225,7 +257,7 @@ class CoinGeckoClientTest {
 
         mockServer.expect(requestTo(
                         "https://api.coingecko.com/api/v3/coins/markets" +
-                                "?vs_currency=usd&order=market_cap_desc&per_page=11&page=1"))
+                                "?vs_currency=usd&order=market_cap_desc&per_page=10&page=1"))
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withServerError());
 

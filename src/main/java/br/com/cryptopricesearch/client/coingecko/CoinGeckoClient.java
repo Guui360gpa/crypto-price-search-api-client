@@ -19,7 +19,6 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import java.math.BigDecimal;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -72,19 +71,17 @@ public class CoinGeckoClient {
                             .path("/coins/markets")
                             .queryParam("vs_currency",normalizedCurrency)
                             .queryParam("order",order.getValue())
-                            .queryParam("per_page",pageable.getPageSize() + 1)
+                            .queryParam("per_page",pageable.getPageSize())
                             .queryParam("page",pageable.getPageNumber() + 1)
                             .build())
                     .retrieve()
                     .body(responseType);
 
-            List<GetCoinResponse> coins = response == null ? new ArrayList<>() : new ArrayList<>(response);
+            List<GetCoinResponse> coins = response == null ? List.of() : response;
 
-            boolean hasNext = coins.size() > pageable.getPageSize();
-
-            if (hasNext) {
-                coins = coins.subList(0, pageable.getPageSize());
-            }
+            // A CoinGecko pagina por page/per_page (sem offset), entao nao da para pedir um item extra
+            // sem deslocar as paginas seguintes. Pagina cheia indica que pode haver proxima pagina.
+            boolean hasNext = coins.size() == pageable.getPageSize();
 
             return new SliceImpl<>(coins, pageable, hasNext);
 
