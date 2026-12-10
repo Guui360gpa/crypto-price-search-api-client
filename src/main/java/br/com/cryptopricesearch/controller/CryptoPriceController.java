@@ -4,6 +4,7 @@ import br.com.cryptopricesearch.dto.crypto.chart.MarketChartRangeRequest;
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartRequest;
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
+import br.com.cryptopricesearch.dto.crypto.exchange.ExchangeRatesResponse;
 import br.com.cryptopricesearch.dto.crypto.global.GlobalMarketResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.price.GetPriceResponse;
@@ -74,5 +75,10 @@ public class CryptoPriceController {
     @GetMapping("/global")
     public ResponseEntity<GlobalMarketResponse> getGlobalMarket() {
         return ResponseEntity.ok(cryptoPriceService.getGlobalMarket());
+    }
+
+    @GetMapping("/exchange-rates")
+    public ResponseEntity<ExchangeRatesResponse> getExchangeRates() {
+        return ResponseEntity.ok(cryptoPriceService.getExchangeRates());
     }
 }

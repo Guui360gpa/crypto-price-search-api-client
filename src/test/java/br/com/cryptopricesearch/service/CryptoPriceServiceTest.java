@@ -6,6 +6,7 @@ import br.com.cryptopricesearch.dto.crypto.chart.MarketChartRangeRequest;
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartRequest;
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
+import br.com.cryptopricesearch.dto.crypto.exchange.ExchangeRatesResponse;
 import br.com.cryptopricesearch.dto.crypto.global.GlobalMarketResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.price.GetPriceResponse;
@@ -157,5 +158,13 @@ class CryptoPriceServiceTest {
         when(coinGeckoClient.getGlobalMarket()).thenReturn(expectedResponse);
 
         assertSame(expectedResponse, cryptoPriceService.getGlobalMarket());
+    }
+
+    @Test
+    void returnsExchangeRatesFromClient() {
+        ExchangeRatesResponse expectedResponse = new ExchangeRatesResponse(Map.of());
+        when(coinGeckoClient.getExchangeRates()).thenReturn(expectedResponse);
+
+        assertSame(expectedResponse, cryptoPriceService.getExchangeRates());
     }
 }

@@ -2,6 +2,7 @@ package br.com.cryptopricesearch.client.coingecko;
 
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
+import br.com.cryptopricesearch.dto.crypto.exchange.ExchangeRatesResponse;
 import br.com.cryptopricesearch.dto.crypto.global.GlobalMarketResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
@@ -24,6 +25,7 @@ import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
@@ -739,6 +741,48 @@ class CoinGeckoClientTest {
                 .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
 
         assertThrows(CoinGeckoUnavailableException.class, () -> coinGeckoClient.getGlobalMarket());
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void returnsExchangeRatesPreservingOrder() {
+        mockServer.expect(requestTo("https://api.coingecko.com/api/v3/exchange_rates"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header("x-cg-demo-api-key", "test-api-key"))
+                .andRespond(withSuccess(
+                        """
+                        {
+                            "rates": {
+                                "btc": { "name": "Bitcoin", "unit": "BTC", "value": 1, "type": "crypto" },
+                                "usd": { "name": "US Dollar", "unit": "$", "value": 75817.765, "type": "fiat" },
+                                "xau": { "name": "Gold - Troy Ounce", "unit": "XAU", "value": 16.843, "type": "commodity" }
+                            }
+                        }
+                        """,
+                        MediaType.APPLICATION_JSON
+                ));
+
+        ExchangeRatesResponse response = coinGeckoClient.getExchangeRates();
+
+        assertEquals(List.of("btc", "usd", "xau"), List.copyOf(response.rates().keySet()));
+        assertEquals("US Dollar", response.rates().get("usd").name());
+        assertEquals("$", response.rates().get("usd").unit());
+        assertEquals(new BigDecimal("75817.765"), response.rates().get("usd").value());
+        assertEquals("commodity", response.rates().get("xau").type());
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void throwsCoinGeckoUnavailableExceptionWhenExchangeRatesBodyIsEmpty() {
+        mockServer.expect(requestTo("https://api.coingecko.com/api/v3/exchange_rates"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess());
+
+        assertThrows(CoinGeckoUnavailableException.class, () -> coinGeckoClient.getExchangeRates());
 
         mockServer.verify();
     }

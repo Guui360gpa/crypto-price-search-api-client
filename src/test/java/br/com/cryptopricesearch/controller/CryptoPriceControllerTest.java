@@ -3,6 +3,8 @@ package br.com.cryptopricesearch.controller;
 import br.com.cryptopricesearch.client.coingecko.CoinGeckoClient;
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
+import br.com.cryptopricesearch.dto.crypto.exchange.ExchangeRateResponse;
+import br.com.cryptopricesearch.dto.crypto.exchange.ExchangeRatesResponse;
 import br.com.cryptopricesearch.dto.crypto.global.FearAndGreedIndexResponse;
 import br.com.cryptopricesearch.dto.crypto.global.GlobalMarketResponse;
 import br.com.cryptopricesearch.dto.crypto.details.MarketDataResponse;
@@ -182,5 +184,19 @@ class CryptoPriceControllerTest {
                 .andExpect(jsonPath("$.marketCapChangePercentage24hUsd").value(-1.61))
                 .andExpect(jsonPath("$.updatedAt").value(1779878351L))
                 .andExpect(jsonPath("$.fearAndGreedIndex.sentiment").value("fear"));
+    }
+
+    @Test
+    void returnsExchangeRates() throws Exception {
+        ExchangeRatesResponse rates = new ExchangeRatesResponse(Map.of(
+                "usd", new ExchangeRateResponse("US Dollar", "$", new BigDecimal("75817.765"), "fiat")));
+
+        when(coinGeckoClient.getExchangeRates()).thenReturn(rates);
+
+        mockMvc.perform(get("/crypto/prices/exchange-rates"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rates.usd.name").value("US Dollar"))
+                .andExpect(jsonPath("$.rates.usd.value").value(75817.765))
+                .andExpect(jsonPath("$.rates.usd.type").value("fiat"));
     }
 }
