@@ -63,12 +63,12 @@ public class CoinGeckoClient {
 
     public Slice<GetCoinResponse> getMarketCoins(String currency, Order order, Pageable pageable) {
 
-        ParameterizedTypeReference<List<GetCoinResponse>> responseType =
+        ParameterizedTypeReference<List<CoinGeckoMarketCoin>> responseType =
                 new ParameterizedTypeReference<>() {};
         String normalizedCurrency = currency.toLowerCase(Locale.ROOT);
 
         try {
-            List<GetCoinResponse> response = restClient.get()
+            List<CoinGeckoMarketCoin> response = restClient.get()
                     .uri(uriBuilder -> uriBuilder
                             .path("/coins/markets")
                             .queryParam("vs_currency",normalizedCurrency)
@@ -79,7 +79,9 @@ public class CoinGeckoClient {
                     .retrieve()
                     .body(responseType);
 
-            List<GetCoinResponse> coins = response == null ? List.of() : response;
+            List<GetCoinResponse> coins = response == null
+                    ? List.of()
+                    : response.stream().map(CoinGeckoMarketCoin::toResponse).toList();
 
             // A CoinGecko pagina por page/per_page (sem offset), entao nao da para pedir um item extra
             // sem deslocar as paginas seguintes. Pagina cheia indica que pode haver proxima pagina.
@@ -98,15 +100,15 @@ public class CoinGeckoClient {
 
         try {
 
-            SearchResponse response = restClient.get()
+            CoinGeckoSearchResult response = restClient.get()
                     .uri(uriBuilder -> uriBuilder
                             .path("/search")
                             .queryParam("query",normalizedQuery)
                             .build())
                     .retrieve()
-                    .body(SearchResponse.class);
+                    .body(CoinGeckoSearchResult.class);
 
-            return response == null ? new SearchResponse(List.of()) : response;
+            return response == null ? new SearchResponse(List.of()) : response.toResponse();
 
         } catch (RestClientException ex) {
             throw translateException(ex);
@@ -118,7 +120,7 @@ public class CoinGeckoClient {
 
         try {
 
-            CoinDetailsResponse response = restClient.get()
+            CoinGeckoCoinDetails response = restClient.get()
                     .uri( uriBuilder -> uriBuilder
                             .path("/coins/{id}")
                             // Por padrao a CoinGecko inclui traducoes e ate 100 tickers, nao usados aqui
@@ -126,14 +128,14 @@ public class CoinGeckoClient {
                             .queryParam("tickers", false)
                             .build(coinId))
                     .retrieve()
-                    .body(CoinDetailsResponse.class);
+                    .body(CoinGeckoCoinDetails.class);
 
             // 200 sem corpo e uma resposta inesperada: nao ha "detalhe vazio" que faca sentido
             if (response == null) {
                 throw new CoinGeckoUnavailableException();
             }
 
-            return response;
+            return response.toResponse();
 
         } catch (RestClientException ex) {
             throw translateException(ex);
@@ -151,7 +153,7 @@ public class CoinGeckoClient {
         String normalizedCurrency = currency.toLowerCase(Locale.ROOT);
 
         try {
-            MarketChartResponse response = restClient.get()
+            CoinGeckoMarketChart response = restClient.get()
                     .uri(uriBuilder -> {
                         uriBuilder
                                 .path("/coins/{id}/market_chart")
@@ -169,9 +171,9 @@ public class CoinGeckoClient {
                         return uriBuilder.build(coinId);
                     })
                     .retrieve()
-                    .body(MarketChartResponse.class);
+                    .body(CoinGeckoMarketChart.class);
 
-            return response == null ? emptyChart() : response;
+            return response == null ? emptyChart() : response.toResponse();
 
         } catch (RestClientException ex) {
             throw translateException(ex);
@@ -189,7 +191,7 @@ public class CoinGeckoClient {
         String normalizedCurrency = currency.toLowerCase(Locale.ROOT);
 
         try {
-            MarketChartResponse response = restClient.get()
+            CoinGeckoMarketChart response = restClient.get()
                     .uri(uriBuilder -> {
                         uriBuilder
                                 .path("/coins/{id}/market_chart/range")
@@ -208,9 +210,9 @@ public class CoinGeckoClient {
                         return uriBuilder.build(coinId);
                     })
                     .retrieve()
-                    .body(MarketChartResponse.class);
+                    .body(CoinGeckoMarketChart.class);
 
-            return response == null ? emptyChart() : response;
+            return response == null ? emptyChart() : response.toResponse();
 
         } catch (RestClientException ex) {
             throw translateException(ex);

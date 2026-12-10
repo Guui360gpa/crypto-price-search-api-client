@@ -1,6 +1,7 @@
 package br.com.cryptopricesearch.controller;
 
 import br.com.cryptopricesearch.client.coingecko.CoinGeckoClient;
+import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.details.MarketDataResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
@@ -74,7 +75,9 @@ class CryptoPriceControllerTest {
                         .param("size", "2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value("solana"))
-                .andExpect(jsonPath("$.content[0].current_price").value(150.00))
+                .andExpect(jsonPath("$.content[0].currentPrice").value(150.00))
+                .andExpect(jsonPath("$.content[0].marketCapRank").value(5))
+                .andExpect(jsonPath("$.content[0].current_price").doesNotExist())
                 .andExpect(jsonPath("$.number").value(1))
                 .andExpect(jsonPath("$.size").value(2))
                 .andExpect(jsonPath("$.last").value(false));
@@ -90,7 +93,8 @@ class CryptoPriceControllerTest {
         mockMvc.perform(get("/crypto/prices/search").param("query", "BTC"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.coins[0].id").value("bitcoin"))
-                .andExpect(jsonPath("$.coins[0].market_cap_rank").value(1));
+                .andExpect(jsonPath("$.coins[0].marketCapRank").value(1))
+                .andExpect(jsonPath("$.coins[0].market_cap_rank").doesNotExist());
     }
 
     @Test
@@ -107,9 +111,31 @@ class CryptoPriceControllerTest {
         mockMvc.perform(get("/crypto/prices/coin/details/bitcoin"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("bitcoin"))
-                .andExpect(jsonPath("$.market_data.current_price.usd").value(65000.50))
-                .andExpect(jsonPath("$.market_data.current_price.brl").value(350000.10))
-                .andExpect(jsonPath("$.market_data.market_cap.usd").value(1280000000000L))
-                .andExpect(jsonPath("$.market_data.price_change_percentage_24h").value(1.88));
+                .andExpect(jsonPath("$.marketCapRank").value(1))
+                .andExpect(jsonPath("$.marketData.currentPrice.usd").value(65000.50))
+                .andExpect(jsonPath("$.marketData.currentPrice.brl").value(350000.10))
+                .andExpect(jsonPath("$.marketData.marketCap.usd").value(1280000000000L))
+                .andExpect(jsonPath("$.marketData.priceChange24h").value(1200.75))
+                .andExpect(jsonPath("$.marketData.priceChangePercentage24h").value(1.88))
+                .andExpect(jsonPath("$.market_data").doesNotExist());
+    }
+
+    @Test
+    void returnsMarketChartInCamelCase() throws Exception {
+        MarketChartResponse chart = new MarketChartResponse(
+                List.of(List.of(new BigDecimal("1700000000000"), new BigDecimal("37000.5"))),
+                List.of(List.of(new BigDecimal("1700000000000"), new BigDecimal("720000000000"))),
+                List.of(List.of(new BigDecimal("1700000000000"), new BigDecimal("15000000000"))));
+
+        when(coinGeckoClient.getMarketChart("bitcoin", "usd", 7, null, null)).thenReturn(chart);
+
+        mockMvc.perform(get("/crypto/prices/bitcoin/market-chart")
+                        .param("currency", "usd")
+                        .param("days", "7"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.prices[0][1]").value(37000.5))
+                .andExpect(jsonPath("$.marketCaps[0][1]").value(720000000000L))
+                .andExpect(jsonPath("$.totalVolumes[0][1]").value(15000000000L))
+                .andExpect(jsonPath("$.market_caps").doesNotExist());
     }
 }
