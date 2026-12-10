@@ -4,8 +4,8 @@
 !.env.example
 
 #docs
-crypto-price-search-codex-context.md
-crypto-price-search-github-workflow-codex.md
+crypto-price-search-context.md
+crypto-price-search-github-workflow.md
 
 HELP.md
 target/
