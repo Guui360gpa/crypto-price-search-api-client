@@ -6,6 +6,7 @@ import br.com.cryptopricesearch.dto.crypto.chart.MarketChartRangeRequest;
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartRequest;
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
+import br.com.cryptopricesearch.dto.crypto.global.GlobalMarketResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.price.GetPriceResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
@@ -24,6 +25,7 @@ import org.springframework.data.domain.SliceImpl;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -146,5 +148,14 @@ class CryptoPriceServiceTest {
         when(coinGeckoClient.getTrending()).thenReturn(expectedResponse);
 
         assertSame(expectedResponse, cryptoPriceService.getTrending());
+    }
+
+    @Test
+    void returnsGlobalMarketFromClient() {
+        GlobalMarketResponse expectedResponse = new GlobalMarketResponse(
+                17397, 1476, Map.of(), Map.of(), Map.of(), null, null, 1779878351L, null);
+        when(coinGeckoClient.getGlobalMarket()).thenReturn(expectedResponse);
+
+        assertSame(expectedResponse, cryptoPriceService.getGlobalMarket());
     }
 }

@@ -5,6 +5,7 @@ import br.com.cryptopricesearch.dto.crypto.chart.MarketChartRangeRequest;
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartRequest;
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
+import br.com.cryptopricesearch.dto.crypto.global.GlobalMarketResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.price.GetPriceResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
@@ -82,5 +83,9 @@ public class CryptoPriceService {
 
     public TrendingResponse getTrending() {
         return coinGeckoClient.getTrending();
+    }
+
+    public GlobalMarketResponse getGlobalMarket() {
+        return coinGeckoClient.getGlobalMarket();
     }
 }

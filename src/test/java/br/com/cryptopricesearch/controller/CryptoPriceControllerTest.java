@@ -3,6 +3,8 @@ package br.com.cryptopricesearch.controller;
 import br.com.cryptopricesearch.client.coingecko.CoinGeckoClient;
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
+import br.com.cryptopricesearch.dto.crypto.global.FearAndGreedIndexResponse;
+import br.com.cryptopricesearch.dto.crypto.global.GlobalMarketResponse;
 import br.com.cryptopricesearch.dto.crypto.details.MarketDataResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchCoinResponse;
@@ -156,5 +158,29 @@ class CryptoPriceControllerTest {
                 .andExpect(jsonPath("$.coins[0].score").value(0))
                 .andExpect(jsonPath("$.coins[0].priceUsd").value(0.0000059))
                 .andExpect(jsonPath("$.coins[0].priceChangePercentage24h.usd").value(-3.27));
+    }
+
+    @Test
+    void returnsGlobalMarketData() throws Exception {
+        GlobalMarketResponse global = new GlobalMarketResponse(
+                17397, 1476,
+                Map.of("usd", new BigDecimal("2621040321355.04")),
+                Map.of("usd", new BigDecimal("95133256404.37")),
+                Map.of("btc", new BigDecimal("57.95")),
+                new BigDecimal("-1.61"), new BigDecimal("33.06"),
+                1779878351L,
+                new FearAndGreedIndexResponse(44, "fear"));
+
+        when(coinGeckoClient.getGlobalMarket()).thenReturn(global);
+
+        mockMvc.perform(get("/crypto/prices/global"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activeCryptocurrencies").value(17397))
+                .andExpect(jsonPath("$.markets").value(1476))
+                .andExpect(jsonPath("$.totalMarketCap.usd").value(2621040321355.04))
+                .andExpect(jsonPath("$.marketCapPercentage.btc").value(57.95))
+                .andExpect(jsonPath("$.marketCapChangePercentage24hUsd").value(-1.61))
+                .andExpect(jsonPath("$.updatedAt").value(1779878351L))
+                .andExpect(jsonPath("$.fearAndGreedIndex.sentiment").value("fear"));
     }
 }

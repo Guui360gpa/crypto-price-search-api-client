@@ -2,6 +2,7 @@ package br.com.cryptopricesearch.client.coingecko;
 
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
+import br.com.cryptopricesearch.dto.crypto.global.GlobalMarketResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
 import br.com.cryptopricesearch.dto.crypto.trending.TrendingResponse;
@@ -683,6 +684,61 @@ class CoinGeckoClientTest {
 
         assertNotNull(response.coins());
         assertTrue(response.coins().isEmpty());
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void returnsGlobalMarketData() {
+        mockServer.expect(requestTo("https://api.coingecko.com/api/v3/global"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header("x-cg-demo-api-key", "test-api-key"))
+                .andRespond(withSuccess(
+                        """
+                        {
+                            "data": {
+                                "active_cryptocurrencies": 17397,
+                                "upcoming_icos": 0,
+                                "ongoing_icos": 49,
+                                "ended_icos": 3376,
+                                "markets": 1476,
+                                "total_market_cap": { "btc": 34600000, "usd": 2621040321355.0405 },
+                                "total_volume": { "btc": 1250000, "usd": 95133256404.37308 },
+                                "market_cap_percentage": { "btc": 57.9539332566265, "eth": 12.1 },
+                                "market_cap_change_percentage_24h_usd": -1.6081983639177684,
+                                "volume_change_percentage_24h_usd": 33.064521460740046,
+                                "updated_at": 1779878351,
+                                "fear_and_greed_index": { "value": 44, "sentiment": "fear" }
+                            }
+                        }
+                        """,
+                        MediaType.APPLICATION_JSON
+                ));
+
+        GlobalMarketResponse response = coinGeckoClient.getGlobalMarket();
+
+        assertEquals(17397, response.activeCryptocurrencies());
+        assertEquals(1476, response.markets());
+        assertEquals(new BigDecimal("2621040321355.0405"), response.totalMarketCap().get("usd"));
+        assertEquals(new BigDecimal("95133256404.37308"), response.totalVolume().get("usd"));
+        assertEquals(new BigDecimal("57.9539332566265"), response.marketCapPercentage().get("btc"));
+        assertEquals(new BigDecimal("-1.6081983639177684"), response.marketCapChangePercentage24hUsd());
+        assertEquals(1779878351L, response.updatedAt());
+        assertEquals(44, response.fearAndGreedIndex().value());
+        assertEquals("fear", response.fearAndGreedIndex().sentiment());
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void throwsCoinGeckoUnavailableExceptionWhenGlobalDataIsMissing() {
+        mockServer.expect(requestTo("https://api.coingecko.com/api/v3/global"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+
+        assertThrows(CoinGeckoUnavailableException.class, () -> coinGeckoClient.getGlobalMarket());
 
         mockServer.verify();
     }

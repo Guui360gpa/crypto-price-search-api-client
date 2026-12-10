@@ -2,6 +2,7 @@ package br.com.cryptopricesearch.client.coingecko;
 
 import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
+import br.com.cryptopricesearch.dto.crypto.global.GlobalMarketResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
 import br.com.cryptopricesearch.dto.crypto.trending.TrendingResponse;
@@ -228,6 +229,25 @@ public class CoinGeckoClient {
                     .body(CoinGeckoTrendingResult.class);
 
             return response == null ? new TrendingResponse(List.of()) : response.toResponse();
+
+        } catch (RestClientException ex) {
+            throw translateException(ex);
+        }
+    }
+
+    public GlobalMarketResponse getGlobalMarket() {
+        try {
+            CoinGeckoGlobalResult response = restClient.get()
+                    .uri("/global")
+                    .retrieve()
+                    .body(CoinGeckoGlobalResult.class);
+
+            // Sem o objeto "data" nao ha dado de mercado global que faca sentido devolver
+            if (response == null || response.data() == null) {
+                throw new CoinGeckoUnavailableException();
+            }
+
+            return response.data().toResponse();
 
         } catch (RestClientException ex) {
             throw translateException(ex);
