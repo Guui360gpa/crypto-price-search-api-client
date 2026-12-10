@@ -4,6 +4,7 @@ import br.com.cryptopricesearch.dto.auth.AuthResponse;
 import br.com.cryptopricesearch.dto.auth.LoginRequest;
 import br.com.cryptopricesearch.dto.auth.RegisterRequest;
 import br.com.cryptopricesearch.service.AuthService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/auth")
+@SecurityRequirements // endpoints publicos: sem cadeado no Swagger UI
 @RequiredArgsConstructor
 public class AuthController {
 
