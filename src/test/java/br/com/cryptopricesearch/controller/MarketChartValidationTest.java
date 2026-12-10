@@ -82,7 +82,7 @@ class MarketChartValidationTest {
                         .param("currency", "usd")
                         .param("days", "max"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.days").exists());
+                .andExpect(jsonPath("$.errors.days").value("invalid value"));
 
         verifyNoInteractions(coinGeckoClient);
     }
@@ -132,7 +132,7 @@ class MarketChartValidationTest {
                         .param("from", "2024-01-01")
                         .param("to", "1700086400"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.from").exists());
+                .andExpect(jsonPath("$.errors.from").value("invalid value"));
 
         verifyNoInteractions(coinGeckoClient);
     }

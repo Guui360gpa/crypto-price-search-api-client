@@ -9,6 +9,7 @@ import br.com.cryptopricesearch.model.User;
 import br.com.cryptopricesearch.repository.UserRepository;
 import br.com.cryptopricesearch.security.JwtService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +29,15 @@ public class AuthService {
         }
 
         User user = new User(request.email(), passwordEncoder.encode(request.password()));
-        userRepository.save(user);
+
+        try {
+            // saveAndFlush garante que o INSERT (e a checagem da constraint unica) ocorra aqui
+            userRepository.saveAndFlush(user);
+        } catch (DataIntegrityViolationException ex) {
+            // Duas requisicoes simultaneas com o mesmo e-mail podem passar pelo existsByEmail;
+            // a constraint uk_users_email do banco barra a segunda.
+            throw new EmailAlreadyExistsException();
+        }
     }
 
     @Transactional(readOnly = true)
