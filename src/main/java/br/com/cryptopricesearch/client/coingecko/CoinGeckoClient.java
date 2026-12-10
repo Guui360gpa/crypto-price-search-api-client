@@ -133,7 +133,7 @@ public class CoinGeckoClient {
     public MarketChartResponse getMarketChart(
             String coinId,
             String currency,
-            String days,
+            int days,
             Interval interval,
             String precision
     ) {
@@ -169,8 +169,8 @@ public class CoinGeckoClient {
     public MarketChartResponse getMarketChartRange(
             String coinId,
             String currency,
-            String from,
-            String to,
+            long from,
+            long to,
             Interval interval,
             String precision
     ) {

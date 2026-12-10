@@ -383,7 +383,7 @@ class CoinGeckoClientTest {
 
         assertThrows(
                 CoinNotFoundException.class,
-                () -> coinGeckoClient.getMarketChart("unknown-coin", "USD", "7", null, null)
+                () -> coinGeckoClient.getMarketChart("unknown-coin", "USD", 7, null, null)
         );
 
         mockServer.verify();
