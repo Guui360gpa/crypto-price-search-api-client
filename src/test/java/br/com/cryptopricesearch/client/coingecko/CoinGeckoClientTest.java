@@ -4,6 +4,7 @@ import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
+import br.com.cryptopricesearch.dto.crypto.trending.TrendingResponse;
 import br.com.cryptopricesearch.exception.CoinGeckoRateLimitException;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
@@ -609,6 +610,91 @@ class CoinGeckoClientTest {
                 CoinGeckoUnavailableException.class,
                 () -> coinGeckoClient.getCoinDetails("bitcoin")
         );
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void returnsTrendingCoinsIgnoringNftsAndCategories() {
+        mockServer.expect(requestTo("https://api.coingecko.com/api/v3/search/trending"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header("x-cg-demo-api-key", "test-api-key"))
+                .andRespond(withSuccess(
+                        """
+                        {
+                            "coins": [
+                                {
+                                    "item": {
+                                        "id": "bonk",
+                                        "coin_id": 28600,
+                                        "name": "Bonk",
+                                        "symbol": "BONK",
+                                        "market_cap_rank": 60,
+                                        "thumb": "https://example.com/bonk-thumb.png",
+                                        "small": "https://example.com/bonk-small.png",
+                                        "large": "https://example.com/bonk-large.png",
+                                        "slug": "bonk",
+                                        "price_btc": 7.821066970851871e-11,
+                                        "score": 0,
+                                        "data": {
+                                            "price": 0.000005938674704566297,
+                                            "price_btc": "0.0000000000782",
+                                            "price_change_percentage_24h": {
+                                                "usd": -3.2712597351582655,
+                                                "btc": -1.5
+                                            },
+                                            "market_cap": "$521,967,819",
+                                            "total_volume": "$100,000,000",
+                                            "sparkline": "https://example.com/bonk-sparkline.svg",
+                                            "content": null
+                                        }
+                                    }
+                                }
+                            ],
+                            "nfts": [ { "id": "some-nft", "name": "Some NFT" } ],
+                            "categories": [ { "id": 1, "name": "Base Native" } ]
+                        }
+                        """,
+                        MediaType.APPLICATION_JSON
+                ));
+
+        TrendingResponse response = coinGeckoClient.getTrending();
+
+        assertEquals(1, response.coins().size());
+        assertEquals("bonk", response.coins().get(0).id());
+        assertEquals(60, response.coins().get(0).marketCapRank());
+        assertEquals(0, response.coins().get(0).score());
+        assertEquals(new BigDecimal("0.000005938674704566297"), response.coins().get(0).priceUsd());
+        assertEquals(new BigDecimal("-3.2712597351582655"),
+                response.coins().get(0).priceChangePercentage24h().get("usd"));
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void returnsEmptyTrendingWhenApiResponseIsNull() {
+        mockServer.expect(requestTo("https://api.coingecko.com/api/v3/search/trending"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess());
+
+        TrendingResponse response = coinGeckoClient.getTrending();
+
+        assertNotNull(response.coins());
+        assertTrue(response.coins().isEmpty());
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void throwsCoinGeckoRateLimitExceptionWhenTrendingReturnsTooManyRequests() {
+        mockServer.expect(requestTo("https://api.coingecko.com/api/v3/search/trending"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+
+        assertThrows(CoinGeckoRateLimitException.class, () -> coinGeckoClient.getTrending());
 
         mockServer.verify();
     }

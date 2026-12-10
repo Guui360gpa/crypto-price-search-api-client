@@ -4,6 +4,7 @@ import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
+import br.com.cryptopricesearch.dto.crypto.trending.TrendingResponse;
 import br.com.cryptopricesearch.exception.CoinGeckoRateLimitException;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
@@ -213,6 +214,20 @@ public class CoinGeckoClient {
                     .body(CoinGeckoMarketChart.class);
 
             return response == null ? emptyChart() : response.toResponse();
+
+        } catch (RestClientException ex) {
+            throw translateException(ex);
+        }
+    }
+
+    public TrendingResponse getTrending() {
+        try {
+            CoinGeckoTrendingResult response = restClient.get()
+                    .uri("/search/trending")
+                    .retrieve()
+                    .body(CoinGeckoTrendingResult.class);
+
+            return response == null ? new TrendingResponse(List.of()) : response.toResponse();
 
         } catch (RestClientException ex) {
             throw translateException(ex);

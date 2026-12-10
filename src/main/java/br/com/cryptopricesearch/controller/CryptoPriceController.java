@@ -7,6 +7,7 @@ import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.price.GetPriceResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
+import br.com.cryptopricesearch.dto.crypto.trending.TrendingResponse;
 import br.com.cryptopricesearch.model.Order;
 import br.com.cryptopricesearch.service.CryptoPriceService;
 import jakarta.validation.Valid;
@@ -64,5 +65,8 @@ public class CryptoPriceController {
         return cryptoPriceService.getMarketChartRange(coinId, request);
     }
 
-
+    @GetMapping("/trending")
+    public ResponseEntity<TrendingResponse> getTrending() {
+        return ResponseEntity.ok(cryptoPriceService.getTrending());
+    }
 }

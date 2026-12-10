@@ -9,6 +9,7 @@ import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.price.GetPriceResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
+import br.com.cryptopricesearch.dto.crypto.trending.TrendingResponse;
 import br.com.cryptopricesearch.model.Interval;
 import br.com.cryptopricesearch.model.Order;
 import org.junit.jupiter.api.Test;
@@ -137,5 +138,13 @@ class CryptoPriceServiceTest {
                 .thenReturn(expectedResponse);
 
         assertSame(expectedResponse, cryptoPriceService.getMarketChartRange("bitcoin", request));
+    }
+
+    @Test
+    void returnsTrendingFromClient() {
+        TrendingResponse expectedResponse = new TrendingResponse(List.of());
+        when(coinGeckoClient.getTrending()).thenReturn(expectedResponse);
+
+        assertSame(expectedResponse, cryptoPriceService.getTrending());
     }
 }

@@ -8,6 +8,7 @@ import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.price.GetPriceResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
+import br.com.cryptopricesearch.dto.crypto.trending.TrendingResponse;
 import br.com.cryptopricesearch.model.Interval;
 import br.com.cryptopricesearch.model.Order;
 import lombok.RequiredArgsConstructor;
@@ -77,5 +78,9 @@ public class CryptoPriceService {
                 request.interval(),
                 precision
         );
+    }
+
+    public TrendingResponse getTrending() {
+        return coinGeckoClient.getTrending();
     }
 }

@@ -7,6 +7,8 @@ import br.com.cryptopricesearch.dto.crypto.details.MarketDataResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
+import br.com.cryptopricesearch.dto.crypto.trending.TrendingCoinResponse;
+import br.com.cryptopricesearch.dto.crypto.trending.TrendingResponse;
 import br.com.cryptopricesearch.model.Order;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -137,5 +139,22 @@ class CryptoPriceControllerTest {
                 .andExpect(jsonPath("$.marketCaps[0][1]").value(720000000000L))
                 .andExpect(jsonPath("$.totalVolumes[0][1]").value(15000000000L))
                 .andExpect(jsonPath("$.market_caps").doesNotExist());
+    }
+
+    @Test
+    void returnsTrendingCoins() throws Exception {
+        TrendingCoinResponse coin = new TrendingCoinResponse(
+                "bonk", "Bonk", "BONK", 60, "thumb.png", "large.png", 0,
+                new BigDecimal("0.0000059"), Map.of("usd", new BigDecimal("-3.27")));
+
+        when(coinGeckoClient.getTrending()).thenReturn(new TrendingResponse(List.of(coin)));
+
+        mockMvc.perform(get("/crypto/prices/trending"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.coins[0].id").value("bonk"))
+                .andExpect(jsonPath("$.coins[0].marketCapRank").value(60))
+                .andExpect(jsonPath("$.coins[0].score").value(0))
+                .andExpect(jsonPath("$.coins[0].priceUsd").value(0.0000059))
+                .andExpect(jsonPath("$.coins[0].priceChangePercentage24h.usd").value(-3.27));
     }
 }
