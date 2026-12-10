@@ -2,8 +2,10 @@ package br.com.cryptopricesearch.client.coingecko;
 
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
+import br.com.cryptopricesearch.exception.CoinGeckoRateLimitException;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
+import br.com.cryptopricesearch.exception.InvalidCoinGeckoRequestException;
 import br.com.cryptopricesearch.model.Order;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
@@ -20,6 +23,7 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class CoinGeckoClientTest {
@@ -354,4 +358,85 @@ class CoinGeckoClientTest {
     }
 
 
+    @Test
+    void throwsCoinNotFoundExceptionWhenCoinDetailsReturnNotFound() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/coins/unknown-coin"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withStatus(HttpStatus.NOT_FOUND));
+
+        assertThrows(
+                CoinNotFoundException.class,
+                () -> coinGeckoClient.getCoinDetails("unknown-coin")
+        );
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void throwsCoinNotFoundExceptionWhenMarketChartReturnsNotFound() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/coins/unknown-coin/market_chart?vs_currency=usd&days=7"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withStatus(HttpStatus.NOT_FOUND));
+
+        assertThrows(
+                CoinNotFoundException.class,
+                () -> coinGeckoClient.getMarketChart("unknown-coin", "USD", "7", null, null)
+        );
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void throwsInvalidCoinGeckoRequestExceptionWhenApiReturnsBadRequest() {
+        Pageable pageable = PageRequest.of(0, 10);
+
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/coins/markets" +
+                                "?vs_currency=invalid&order=market_cap_desc&per_page=10&page=1"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withStatus(HttpStatus.BAD_REQUEST));
+
+        assertThrows(
+                InvalidCoinGeckoRequestException.class,
+                () -> coinGeckoClient.getMarketCoins("INVALID", Order.MARKET_CAP_DESC, pageable)
+        );
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void throwsCoinGeckoRateLimitExceptionWhenApiReturnsTooManyRequests() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/search?query=bitcoin"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+
+        assertThrows(
+                CoinGeckoRateLimitException.class,
+                () -> coinGeckoClient.search("bitcoin")
+        );
+
+        mockServer.verify();
+    }
+
+
+    @Test
+    void throwsCoinGeckoUnavailableExceptionWhenApiKeyIsRejected() {
+        mockServer.expect(requestTo(
+                        "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+
+        assertThrows(
+                CoinGeckoUnavailableException.class,
+                () -> coinGeckoClient.getPrice("bitcoin", "USD")
+        );
+
+        mockServer.verify();
+    }
 }

@@ -2,8 +2,10 @@ package br.com.cryptopricesearch.handler;
 
 import br.com.cryptopricesearch.exception.EmailAlreadyExistsException;
 import br.com.cryptopricesearch.exception.InvalidCredentialsException;
+import br.com.cryptopricesearch.exception.CoinGeckoRateLimitException;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
+import br.com.cryptopricesearch.exception.InvalidCoinGeckoRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -43,6 +45,26 @@ public class GlobalExceptionHandler {
                 "Coin or currency was not found"
         );
         problemDetail.setTitle("Price unavailable");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(InvalidCoinGeckoRequestException.class)
+    public ProblemDetail handleInvalidCoinGeckoRequest() {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "One or more request parameters were rejected by the external service."
+        );
+        problemDetail.setTitle("Invalid request parameters");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(CoinGeckoRateLimitException.class)
+    public ProblemDetail handleCoinGeckoRateLimit() {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.TOO_MANY_REQUESTS,
+                "The external service request limit was reached. Please try again later."
+        );
+        problemDetail.setTitle("Too many requests");
         return problemDetail;
     }
 

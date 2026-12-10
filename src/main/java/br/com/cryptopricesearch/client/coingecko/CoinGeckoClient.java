@@ -4,8 +4,10 @@ import br.com.cryptopricesearch.dto.crypto.chart.MarketChartResponse;
 import br.com.cryptopricesearch.dto.crypto.details.CoinDetailsResponse;
 import br.com.cryptopricesearch.dto.crypto.market.GetCoinResponse;
 import br.com.cryptopricesearch.dto.crypto.search.SearchResponse;
+import br.com.cryptopricesearch.exception.CoinGeckoRateLimitException;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
+import br.com.cryptopricesearch.exception.InvalidCoinGeckoRequestException;
 import br.com.cryptopricesearch.model.Interval;
 import br.com.cryptopricesearch.model.Order;
 import lombok.RequiredArgsConstructor;
@@ -55,7 +57,7 @@ public class CoinGeckoClient {
 
             return price;
         } catch (RestClientException ex) {
-            throw new CoinGeckoUnavailableException();
+            throw translateException(ex);
         }
     }
 
@@ -86,7 +88,7 @@ public class CoinGeckoClient {
             return new SliceImpl<>(coins, pageable, hasNext);
 
         }catch (RestClientException ex)  {
-            throw new CoinGeckoUnavailableException();
+            throw translateException(ex);
         }
     }
 
@@ -107,7 +109,7 @@ public class CoinGeckoClient {
             return response == null ? new SearchResponse(List.of()) : response;
 
         } catch (RestClientException ex) {
-            throw new CoinGeckoUnavailableException();
+            throw translateException(ex);
         }
 
     }
@@ -123,10 +125,8 @@ public class CoinGeckoClient {
                     .retrieve()
                     .body(CoinDetailsResponse.class);
 
-        } catch (HttpClientErrorException.NotFound ex) {
-            throw new CoinNotFoundException();
         } catch (RestClientException ex) {
-            throw new CoinGeckoUnavailableException();
+            throw translateException(ex);
         }
     }
 
@@ -162,7 +162,7 @@ public class CoinGeckoClient {
                     .body(MarketChartResponse.class);
 
         } catch (RestClientException ex) {
-            throw new CoinGeckoUnavailableException();
+            throw translateException(ex);
         }
     }
 
@@ -199,7 +199,25 @@ public class CoinGeckoClient {
                     .body(MarketChartResponse.class);
 
         } catch (RestClientException ex) {
-            throw new CoinGeckoUnavailableException();
+            throw translateException(ex);
         }
+    }
+
+    /**
+     * Converte falhas da CoinGecko em excecoes da aplicacao.
+     * 404 (moeda inexistente), 400 (parametro invalido) e 429 (limite de requisicoes) recebem tratamento proprio;
+     * os demais (chave invalida, 5xx, timeout, rede) indicam indisponibilidade do servico externo.
+     */
+    private RuntimeException translateException(RestClientException ex) {
+        if (ex instanceof HttpClientErrorException.NotFound) {
+            return new CoinNotFoundException();
+        }
+        if (ex instanceof HttpClientErrorException.BadRequest) {
+            return new InvalidCoinGeckoRequestException();
+        }
+        if (ex instanceof HttpClientErrorException.TooManyRequests) {
+            return new CoinGeckoRateLimitException();
+        }
+        return new CoinGeckoUnavailableException();
     }
 }
