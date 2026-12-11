@@ -15,6 +15,7 @@ O projeto inclui o **TokenLoupe** (*Cada token, de perto.*), um frontend em Reac
 | Banco de dados | MySQL + Flyway |
 | Autenticação | JWT (jjwt, HS256) + BCrypt |
 | Cliente HTTP | `RestClient` |
+| Cache | Spring Cache + Caffeine |
 | Documentação | Springdoc OpenAPI / Swagger UI |
 | Testes | JUnit 5, Mockito, MockMvc, H2 (em memória) |
 | Build | Maven Wrapper |
@@ -195,6 +196,22 @@ Em erros de validação, o campo `errors` indica cada campo inválido. As mensag
 
 - 100 chamadas por minuto. Toda chamada conta, inclusive as que retornam erro; por isso a API valida os parâmetros antes de chamar a CoinGecko.
 - Histórico limitado aos últimos 365 dias.
-- A aplicação não usa cache nem faz novas tentativas automáticas: cada requisição à API gera uma chamada à CoinGecko.
+- A aplicação não faz novas tentativas automáticas.
+
+## Cache
+
+As respostas da CoinGecko ficam em um cache em memória (Spring Cache com Caffeine). Sem ele, cada visitante gera chamadas próprias e todos dividem a mesma cota do plano Demo. Com ele, o consumo depende do tempo, e não do número de usuários: cada consulta distinta (mesma rota e mesmos parâmetros) chega à CoinGecko no máximo uma vez por TTL.
+
+| Cache | Rotas | TTL |
+|---|---|---|
+| `price`, `markets`, `coin-details`, `global` | `/coin/{coinId}`, `/markets`, `/coin/details/{coinId}`, `/global` | 1 min |
+| `market-chart`, `trending`, `exchange-rates` | `/{coinId}/market-chart`, `/trending`, `/exchange-rates` | 5 min |
+| `market-chart-range`, `search` | `/{coinId}/market-chart/range`, `/search` | 10 min |
+
+- **Erros não entram no cache:** uma falha passageira da CoinGecko não fica presa até o TTL expirar.
+- **Requisições simultâneas** pela mesma chave geram uma única chamada; as demais esperam o resultado (`sync = true`).
+- Cada cache guarda no máximo 500 entradas (`crypto.cache.max-size`).
+- Os TTLs ficam em `application.properties` (`crypto.cache.ttl.*`). Nos testes o cache fica desligado (`spring.cache.type=none`), exceto no `CryptoPriceCacheTest`.
+- O cache é local a cada instância da API. Com várias instâncias, cada uma teria o seu; nesse caso, um cache compartilhado como o Redis seria o próximo passo.
 
 Consulte a [documentação oficial](https://docs.coingecko.com/) para os limites atuais.
