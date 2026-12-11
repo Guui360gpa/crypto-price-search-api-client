@@ -19,6 +19,7 @@ O projeto inclui o **TokenLoupe** (*Cada token, de perto.*), um frontend em Reac
 | Documentação | Springdoc OpenAPI / Swagger UI |
 | Testes | JUnit 5, Mockito, MockMvc, H2 (em memória) |
 | Build | Maven Wrapper |
+| Contêineres | Docker Compose (MySQL 8.4, API, Nginx) |
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, shadcn/ui, TanStack Query, Recharts, react-i18next |
 
 ## Arquitetura
@@ -35,7 +36,34 @@ controller  →  service  →  client/coingecko  →  API CoinGecko
 - **handler**: tratamento centralizado de erros no formato `ProblemDetail` (RFC 9457).
 - **security**: filtro JWT e resposta 401 para requisições sem token válido.
 
-## Como executar
+## Como executar com Docker
+
+O jeito mais rápido: sobe o MySQL, a API e o frontend com um comando. Só precisa do Docker e do `.env` preenchido (passo 2 abaixo); não precisa de Java, Node nem MySQL instalados.
+
+```powershell
+docker compose up -d --build
+```
+
+| Serviço | Endereço |
+|---|---|
+| Site (TokenLoupe) | http://localhost:3000 |
+| API | http://localhost:8080 |
+| Swagger UI | http://localhost:8080/swagger-ui.html |
+
+- **mysql**: MySQL 8.4 com o banco `crypto_price_search`; os dados ficam no volume `mysql-data`. A porta não é publicada, para não conflitar com um MySQL local.
+- **api**: a aplicação Spring Boot. Só sobe depois que o MySQL está pronto; o Flyway cria as tabelas.
+- **web**: o Nginx serve o frontend e encaminha `/api/*` para a API (mesma origem, sem CORS).
+
+No Docker, a API usa o usuário `tokenloupe` com a senha de `CRYPTO_DB_PASSWORD` (a imagem do MySQL não aceita `root` como usuário da aplicação). O `CRYPTO_DB_USER` do `.env` vale só para rodar fora do Docker. Variáveis opcionais: `MYSQL_ROOT_PASSWORD` (padrão: a mesma de `CRYPTO_DB_PASSWORD`), `WEB_PORT` (padrão 3000) e `API_PORT` (padrão 8080).
+
+| Comando | O que faz |
+|---|---|
+| `docker compose logs -f api` | Acompanha os logs da API |
+| `docker compose down` | Para tudo e mantém os dados do banco |
+| `docker compose down -v` | Para tudo e **apaga** o banco |
+| `docker compose exec mysql mysql -u tokenloupe -p crypto_price_search` | Abre o MySQL do contêiner |
+
+## Como executar sem Docker
 
 ### Pré-requisitos
 
