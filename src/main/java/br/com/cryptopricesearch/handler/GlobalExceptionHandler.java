@@ -6,6 +6,7 @@ import br.com.cryptopricesearch.exception.CoinGeckoRateLimitException;
 import br.com.cryptopricesearch.exception.CoinGeckoUnavailableException;
 import br.com.cryptopricesearch.exception.CoinNotFoundException;
 import br.com.cryptopricesearch.exception.InvalidCoinGeckoRequestException;
+import br.com.cryptopricesearch.exception.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.core.AuthenticationException;
@@ -40,6 +41,17 @@ public class GlobalExceptionHandler {
                 "Invalid email or password"
         );
         problemDetail.setTitle("Authentication failed");
+        return problemDetail;
+    }
+
+    // Token valido de uma conta que nao existe mais: o cliente deve descartar o token
+    @ExceptionHandler(UserNotFoundException.class)
+    public ProblemDetail handleUserNotFound() {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNAUTHORIZED,
+                "The account for this token no longer exists"
+        );
+        problemDetail.setTitle("Unauthorized");
         return problemDetail;
     }
 
