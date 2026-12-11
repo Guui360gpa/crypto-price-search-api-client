@@ -1,0 +1,64 @@
+# TokenLoupe: MySQL + API Spring Boot + frontend (Nginx)
+#
+# Usa as mesmas variaveis do .env da raiz (veja .env.example).
+# Subir:   docker compose up -d --build
+# Site:    http://localhost:3000
+# Swagger: http://localhost:8080/swagger-ui.html
+
+name: tokenloupe
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: crypto_price_search
+      # Usuario proprio da aplicacao (a imagem nao aceita "root" aqui)
+      MYSQL_USER: tokenloupe
+      MYSQL_PASSWORD: ${CRYPTO_DB_PASSWORD:?defina CRYPTO_DB_PASSWORD no .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-${CRYPTO_DB_PASSWORD}}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # Durante a inicializacao o MySQL nao aceita TCP: so fica saudavel quando estiver pronto
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+    # Sem porta publicada: evita conflito com um MySQL local na 3306.
+    # Para acessar: docker compose exec mysql mysql -u tokenloupe -p crypto_price_search
+
+  api:
+    build: .
+    environment:
+      CRYPTO_DB_URL: jdbc:mysql://mysql:3306/crypto_price_search
+      CRYPTO_DB_USER: tokenloupe
+      CRYPTO_DB_PASSWORD: ${CRYPTO_DB_PASSWORD:?defina CRYPTO_DB_PASSWORD no .env}
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
+      COIN_GECKO_API_TOKEN: ${COIN_GECKO_API_TOKEN:?defina COIN_GECKO_API_TOKEN no .env}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8080}:8080"
+    healthcheck:
+      # A imagem do JRE nao tem curl: verifica se a porta 8080 ja aceita conexoes
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-3000}:80"
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
