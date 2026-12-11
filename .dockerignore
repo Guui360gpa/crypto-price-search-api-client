@@ -1,0 +1,9 @@
+# Contexto do build da API: so o necessario para o Maven
+.git
+.idea
+.vscode
+target
+frontend
+.env
+*.log
+*.md
