@@ -4,6 +4,8 @@ API REST para consulta de dados de criptomoedas, integrada à [API CoinGecko](ht
 
 Projeto de portfólio e aprendizado com Java e Spring Boot.
 
+O projeto inclui o **TokenLoupe** (*Cada token, de perto.*), um frontend em React com dashboard, gráficos, páginas de mercado e um conversor, em português e inglês. Veja [Frontend (TokenLoupe)](#frontend-tokenloupe).
+
 ## Tecnologias
 
 | Área | Tecnologia |
@@ -16,6 +18,7 @@ Projeto de portfólio e aprendizado com Java e Spring Boot.
 | Documentação | Springdoc OpenAPI / Swagger UI |
 | Testes | JUnit 5, Mockito, MockMvc, H2 (em memória) |
 | Build | Maven Wrapper |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, shadcn/ui, TanStack Query, Recharts, react-i18next |
 
 ## Arquitetura
 
@@ -95,6 +98,14 @@ Os testes não dependem de MySQL, do `.env` nem da CoinGecko real: usam H2 em me
 
 Regras de cadastro: e-mail válido com até 255 caracteres; senha de 8 a 72 caracteres (e no máximo 72 bytes, limite do BCrypt).
 
+### Usuário (exige `Authorization: Bearer <token>`)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/users/me` | Dados do usuário autenticado: `id`, `email` e `createdAt`. Retorna `401` se a conta do token não existir mais. |
+
+O logout é feito no cliente, descartando o token. Como o JWT é stateless, o token continua válido até expirar (1 hora).
+
 ### Criptomoedas (exigem `Authorization: Bearer <token>`)
 
 Todas as rotas ficam sob `/crypto/prices`.
@@ -129,6 +140,30 @@ Authorization: Bearer <token>
   "price": 350000.10
 }
 ```
+
+## Frontend (TokenLoupe)
+
+O frontend fica em [`frontend/`](frontend/README.md). Com a API rodando:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Acesse **http://localhost:5173**. Em desenvolvimento, o Vite encaminha `/api/*` para `http://localhost:8080`.
+
+| Rota | Página | Endpoints usados |
+|---|---|---|
+| `/login`, `/register` | Login e cadastro | `/auth/login`, `/auth/register` |
+| `/` | Painel: capitalização, volume, dominância, medo e ganância, Bitcoin em 30 dias, maiores moedas e em alta | `/global`, `/markets`, `/{id}/market-chart`, `/trending` |
+| `/markets` | Lista paginada com ordenação e moeda de cotação | `/markets` |
+| `/coins/:id` | Detalhe da moeda com gráfico de preço, capitalização e volume (24h a 1 ano, ou um intervalo de datas) | `/coin/{id}`, `/coin/details/{id}`, `/{id}/market-chart`, `/{id}/market-chart/range` |
+| Busca no cabeçalho | Busca de moedas com sugestões | `/search` |
+| `/trending` | Moedas mais buscadas | `/trending` |
+| `/converter` | Conversor entre fiat, cripto e commodities | `/exchange-rates` |
+| `/profile` | Dados da conta, preferências e logout | `/users/me` |
+| `/about` | Quem somos (pública) | — |
 
 ## Erros
 
